@@ -154,9 +154,9 @@ class DefaultClockController(
                         return
                     }
 
-                    currentColor = color
+                    currentColor = Color.WHITE
 
-                    view.setColors(getAodColor(), color)
+                    view.setColors(DOZE_COLOR, Color.WHITE)
                     if (!animations.dozeState.isActive) {
                         view.animateColorChange()
                     }
@@ -179,7 +179,7 @@ class DefaultClockController(
 
         private fun getAodColor(): Int {
             return if (ambientAod()) {
-                ctx.resources.getColor(android.R.color.system_accent1_100)
+                DOZE_COLOR
             } else {
                 DOZE_COLOR
             }
