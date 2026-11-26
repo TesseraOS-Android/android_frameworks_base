@@ -251,7 +251,7 @@ private fun EditModeTopBar(
                 onClick = onStopEditing,
                 colors =
                     IconButtonDefaults.iconButtonColors(
-                        containerColor = surfaceEffect2,
+                        containerColor = Color.Transparent,
                         contentColor = MaterialTheme.colorScheme.onSurface,
                     ),
             ) {
@@ -337,7 +337,7 @@ private fun TopBarActionOverflow(
         DropdownMenu(
             expanded = showMenu,
             onDismissRequest = { showMenu = false },
-            shape = RoundedCornerShape(26.dp),
+            shape = RoundedCornerShape(0.dp),
             modifier = Modifier.testTag(OPTIONS_DROP_DOWN_TEST_TAG).requiredWidthIn(min = 216.dp),
             containerColor = MaterialTheme.colorScheme.surfaceBright,
             offset = offset,
@@ -431,7 +431,7 @@ fun DefaultEditTileGrid(
                         },
                         colors =
                             IconButtonDefaults.iconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.primary,
+                                containerColor = com.android.systemui.theme.TesseraAccent.color(),
                                 contentColor = MaterialTheme.colorScheme.onPrimary,
                             ),
                     ) {
@@ -690,9 +690,9 @@ private fun CurrentTilesGrid(
             Modifier.fillMaxWidth()
                 .height { totalHeight.roundToPx() }
                 .border(
-                    width = 2.dp,
-                    color = primaryColor,
-                    shape = RoundedCornerShape(GridBackgroundCornerRadius),
+                    width = 1.dp,
+                    color = Color(0xFF333333),
+                    shape = RoundedCornerShape(0.dp),
                 )
                 .dragAndDropTileList(gridState, { gridContentOffset }, listState) { spec ->
                     onEditAction(EditAction.SetTiles(currentListState.tileSpecs()))
@@ -781,7 +781,7 @@ private fun AnimatedAvailableTilesGrid(
                     },
                     colors =
                         ButtonDefaults.textButtonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
+                            containerColor = com.android.systemui.theme.TesseraAccent.color(),
                             contentColor = MaterialTheme.colorScheme.onPrimary,
                         ),
                     modifier = Modifier.padding(vertical = 16.dp),

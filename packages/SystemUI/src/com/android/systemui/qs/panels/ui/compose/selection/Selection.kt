@@ -128,7 +128,7 @@ fun InteractiveTileContainer(
 
     Box(
         modifier.resizable(tileState == Selected, resizingState).selectionBorder(
-            MaterialTheme.colorScheme.primary,
+            com.android.systemui.theme.TesseraAccent.color(),
             SelectedBorderWidth,
         ) {
             selectionBorderAlpha
@@ -238,7 +238,7 @@ fun StaticTileBadge(
                 .thenIf(enabled) { Modifier.clickable(onClick = onClick) }
         ) {
             val size = with(LocalDensity.current) { BadgeIconSize.toDp() }
-            val primaryColor = MaterialTheme.colorScheme.primary
+            val primaryColor = com.android.systemui.theme.TesseraAccent.color()
             Icon(
                 icon,
                 contentDescription = contentDescription,
@@ -433,7 +433,7 @@ private object SelectionDefaults {
             VisibleDecoration(
                 iconAlpha = 1f,
                 borderAlpha = 0f,
-                color = MaterialTheme.colorScheme.primaryContainer,
+                color = com.android.systemui.theme.TesseraAccent.color()Container,
                 size = Size(BadgeSize.toPx()),
                 angle = BADGE_ANGLE_RAD,
                 offset = Offset(BadgeXOffset.toPx(), BadgeYOffset.toPx()),
@@ -448,7 +448,7 @@ private object SelectionDefaults {
             VisibleDecoration(
                 iconAlpha = 0f,
                 borderAlpha = 1f,
-                color = MaterialTheme.colorScheme.primary,
+                color = com.android.systemui.theme.TesseraAccent.color(),
                 size = Size(ResizingPillWidth.toPx(), ResizingPillHeight.toPx()),
                 angle = RESIZING_PILL_ANGLE_RAD,
                 offset = Offset(-SelectedBorderWidth.toPx(), 0f),

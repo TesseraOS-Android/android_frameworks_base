@@ -16,13 +16,13 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@+id/expand_button_pill_colorized_layer">
         <shape xmlns:android="http://schemas.android.com/apk/res/android">
-            <corners android:radius="@dimen/notification_expand_button_pill_height" />
+            <corners android:radius="0dp" />
             <solid android:color="@android:color/white" />
         </shape>
     </item>
     <item>
         <shape xmlns:android="http://schemas.android.com/apk/res/android">
-            <corners android:radius="@dimen/notification_expand_button_pill_height" />
+            <corners android:radius="0dp" />
             <solid android:color="@color/notification_expand_button_state_tint" />
         </shape>
     </item>
