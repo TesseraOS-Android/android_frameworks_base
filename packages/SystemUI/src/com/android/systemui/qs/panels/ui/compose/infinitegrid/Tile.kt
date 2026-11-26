@@ -36,8 +36,13 @@ import androidx.compose.foundation.layout.Arrangement.spacedBy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
@@ -306,14 +311,30 @@ fun ContentScope.Tile(
             ) {
                 val iconProvider: Context.() -> Icon = { getTileIcon(icon = icon) }
                 if (iconOnly) {
-                    SmallTileContent(
-                        iconProvider = iconProvider,
-                        color = colors.icon,
+                    Box(
                         modifier =
-                            Modifier.align(Alignment.Center).bounceScale {
-                                contentBounceable.iconBounceScale
-                            },
-                    )
+                            Modifier.fillMaxSize()
+                                .padding(horizontal = 8.dp, vertical = 7.dp)
+                    ) {
+                        SmallTileContent(
+                            iconProvider = iconProvider,
+                            color = colors.icon,
+                            size = { 21.dp },
+                            modifier =
+                                Modifier.align(Alignment.TopStart).bounceScale {
+                                    contentBounceable.iconBounceScale
+                                },
+                        )
+                        Text(
+                            text = uiState.label.toString().uppercase(),
+                            color = colors.label,
+                            fontSize = 9.5.sp,
+                            lineHeight = 10.5.sp,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.align(Alignment.BottomStart),
+                        )
+                    }
                 } else {
                     val iconShape by TileDefaults.animateIconShapeAsState(uiState.state)
                     val secondaryClick: (() -> Unit)? =
@@ -479,60 +500,60 @@ data class TileColors(
 )
 
 private object TileDefaults {
-    val ActiveIconCornerRadius = 16.dp
-    val ActiveTileCornerRadius = 24.dp
+    val ActiveIconCornerRadius = 0.dp
+    val ActiveTileCornerRadius = 0.dp
 
-    /** An active tile uses the active color as background */
     @Composable
-    @ReadOnlyComposable
-    fun activeTileColors(): TileColors =
-        TileColors(
-            background = MaterialTheme.colorScheme.primary,
-            iconBackground = MaterialTheme.colorScheme.primary,
-            label = MaterialTheme.colorScheme.onPrimary,
-            secondaryLabel = MaterialTheme.colorScheme.onPrimary,
-            icon = MaterialTheme.colorScheme.onPrimary,
+    fun activeTileColors(): TileColors {
+        val accent = com.android.systemui.theme.TesseraAccent.color()
+        return TileColors(
+            background = accent,
+            iconBackground = accent,
+            label = Color.White,
+            secondaryLabel = Color(0xCCFFFFFF),
+            icon = Color.White,
         )
+    }
 
-    /** An active tile with dual target only show the active color on the icon */
     @Composable
-    @ReadOnlyComposable
-    fun activeDualTargetTileColors(): TileColors =
-        TileColors(
-            background = LocalAndroidColorScheme.current.surfaceEffect1,
-            iconBackground = MaterialTheme.colorScheme.primary,
-            label = MaterialTheme.colorScheme.onSurface,
-            secondaryLabel = MaterialTheme.colorScheme.onSurface,
-            icon = MaterialTheme.colorScheme.onPrimary,
+    fun activeDualTargetTileColors(): TileColors {
+        val accent = com.android.systemui.theme.TesseraAccent.color()
+        return TileColors(
+            background = accent,
+            iconBackground = accent,
+            label = Color.White,
+            secondaryLabel = Color(0xCCFFFFFF),
+            icon = Color.White,
         )
+    }
 
     @Composable
     @ReadOnlyComposable
     fun inactiveDualTargetTileColors(): TileColors =
         TileColors(
-            background = LocalAndroidColorScheme.current.surfaceEffect1,
-            iconBackground = LocalAndroidColorScheme.current.surfaceEffect2,
-            label = MaterialTheme.colorScheme.onSurface,
-            secondaryLabel = MaterialTheme.colorScheme.onSurface,
-            icon = MaterialTheme.colorScheme.onSurface,
+            background = Color(0xFF1F1F1F),
+            iconBackground = Color(0xFF1F1F1F),
+            label = Color.White,
+            secondaryLabel = Color(0x99FFFFFF),
+            icon = Color.White,
         )
 
     @Composable
     @ReadOnlyComposable
     fun inactiveTileColors(): TileColors =
         TileColors(
-            background = LocalAndroidColorScheme.current.surfaceEffect1,
+            background = Color(0xFF1F1F1F),
             iconBackground = Color.Transparent,
-            label = MaterialTheme.colorScheme.onSurface,
-            secondaryLabel = MaterialTheme.colorScheme.onSurface,
-            icon = MaterialTheme.colorScheme.onSurface,
+            label = Color.White,
+            secondaryLabel = Color(0x99FFFFFF),
+            icon = Color.White,
         )
 
     @Composable
     @ReadOnlyComposable
     fun unavailableTileColors(): TileColors {
-        val surfaceColor = MaterialTheme.colorScheme.surface.copy(alpha = .18f)
-        val onSurfaceVariantColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .38f)
+        val surfaceColor = Color(0xFF141414)
+        val onSurfaceVariantColor = Color(0xFF666666)
         return TileColors(
             background = surfaceColor,
             iconBackground = surfaceColor,
@@ -543,7 +564,6 @@ private object TileDefaults {
     }
 
     @Composable
-    @ReadOnlyComposable
     fun getColorForState(uiState: TileUiState, iconOnly: Boolean): TileColors {
         return when (uiState.state) {
             STATE_ACTIVE -> {

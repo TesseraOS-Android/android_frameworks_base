@@ -84,7 +84,15 @@
                     android:layout_height="match_parent"
                     android:layout_width="match_parent"
                     android:layout_gravity="center_vertical|start"
+                    android:gravity="center_vertical"
                     android:clipChildren="false">
+                    <com.android.systemui.statusbar.phone.StatusIconContainer
+                        android:id="@+id/statusIcons"
+                        android:layout_width="wrap_content"
+                        android:layout_height="@dimen/status_bar_system_icons_height"
+                        android:paddingEnd="6dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal" />
                     <ViewStub
                         android:id="@+id/operator_name_stub"
                         android:layout_width="wrap_content"
@@ -193,10 +201,45 @@
                     android:layout_marginEnd="@dimen/status_bar_user_chip_end_margin"
                     layout="@layout/status_bar_user_chip_container" />
 
-                <include layout="@layout/system_icons"
-                     android:layout_gravity="center_vertical"
-                     android:layout_width="wrap_content"
-                     android:layout_height="@dimen/status_bar_system_icons_height" />
+                <LinearLayout
+                    android:id="@+id/system_icons"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/status_bar_system_icons_height"
+                    android:layout_gravity="center_vertical"
+                    android:paddingBottom="@dimen/status_bar_icons_padding_bottom"
+                    android:paddingTop="@dimen/status_bar_icons_padding_top"
+                    android:paddingStart="@dimen/status_bar_icons_padding_start"
+                    android:paddingEnd="@dimen/status_bar_icons_padding_end"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <com.android.systemui.battery.BatteryMeterView
+                        android:id="@+id/battery"
+                        android:layout_height="wrap_content"
+                        android:layout_width="wrap_content"
+                        android:clipToPadding="false"
+                        android:clipChildren="false"
+                        android:paddingEnd="@dimen/status_bar_battery_end_padding"
+                        android:visibility="gone"
+                        systemui:textAppearance="@style/TextAppearance.StatusBar.Default" />
+
+                    <com.android.keyguard.AlphaOptimizedLinearLayout
+                        android:id="@+id/right_clock_layout"
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:orientation="horizontal">
+                        <com.android.systemui.statusbar.policy.Clock
+                            android:id="@+id/clock_right"
+                            android:layout_width="wrap_content"
+                            android:layout_height="@dimen/status_bar_system_icons_height"
+                            android:textAppearance="@style/TextAppearance.StatusBar.Default"
+                            android:singleLine="true"
+                            android:paddingStart="6dp"
+                            android:paddingEnd="@dimen/status_bar_clock_end_padding"
+                            android:gravity="center_vertical"
+                            android:visibility="gone" />
+                    </com.android.keyguard.AlphaOptimizedLinearLayout>
+                </LinearLayout>
             </com.android.keyguard.AlphaOptimizedLinearLayout>
         </FrameLayout>
     </LinearLayout>

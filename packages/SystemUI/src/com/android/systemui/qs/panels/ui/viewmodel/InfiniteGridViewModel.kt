@@ -67,9 +67,7 @@ constructor(
     }
 
     private fun widthOf(spec: TileSpec): Int {
-        return if (iconTilesViewModel.largeTilesState.value.contains(spec))
-            columnsWithMediaViewModel.largeSpan
-        else 1
+        return 1
     }
 
     override suspend fun onActivated(): Nothing {

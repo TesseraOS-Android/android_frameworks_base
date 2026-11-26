@@ -27,11 +27,5 @@ interface DefaultLargeTilesRepository {
 
 @SysUISingleton
 class DefaultLargeTilesRepositoryImpl @Inject constructor() : DefaultLargeTilesRepository {
-    override val defaultLargeTiles =
-        setOf(
-            TileSpec.create("internet"),
-            TileSpec.create("bt"),
-            TileSpec.create("dnd"),
-            TileSpec.create("cast"),
-        )
+    override val defaultLargeTiles = emptySet<TileSpec>()
 }

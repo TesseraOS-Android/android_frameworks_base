@@ -120,9 +120,9 @@ constructor(
             updateHeight()
         }
 
-    private val colorActive = Utils.getColorAttrDefaultColor(context, R.attr.shadeActive)
-    private val colorInactive = Utils.getColorAttrDefaultColor(context, R.attr.shadeInactive)
-    private val colorUnavailable = Utils.getColorAttrDefaultColor(context, R.attr.shadeDisabled)
+    private val colorActive = Utils.getColorAttrDefaultColor(context, android.R.attr.colorAccent)
+    private val colorInactive = 0xFF1F1F1F.toInt()
+    private val colorUnavailable = 0xFF141414.toInt()
 
     private val overlayColorActive =
         Utils.applyAlpha(
@@ -135,14 +135,12 @@ constructor(
             Utils.getColorAttrDefaultColor(context, R.attr.onShadeInactive),
         )
 
-    private val colorLabelActive = Utils.getColorAttrDefaultColor(context, R.attr.onShadeActive)
-    private val colorLabelInactive = Utils.getColorAttrDefaultColor(context, R.attr.onShadeInactive)
-    private val colorLabelUnavailable = Utils.getColorAttrDefaultColor(context, R.attr.outline)
+    private val colorLabelActive = 0xFFFFFFFF.toInt()
+    private val colorLabelInactive = 0xFFFFFFFF.toInt()
+    private val colorLabelUnavailable = 0xFF777777.toInt()
 
-    private val colorSecondaryLabelActive =
-        Utils.getColorAttrDefaultColor(context, R.attr.onShadeActiveVariant)
-    private val colorSecondaryLabelInactive =
-        Utils.getColorAttrDefaultColor(context, R.attr.onShadeInactiveVariant)
+    private val colorSecondaryLabelActive = 0xCCFFFFFF.toInt()
+    private val colorSecondaryLabelInactive = 0x99FFFFFF.toInt()
     private val colorSecondaryLabelUnavailable =
         Utils.getColorAttrDefaultColor(context, R.attr.outline)
 
@@ -226,8 +224,8 @@ constructor(
             )
         }
         setId(generateViewId())
-        orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.CENTER_VERTICAL or Gravity.START
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.TOP or Gravity.START
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
         clipChildren = false
         clipToPadding = false
@@ -305,7 +303,10 @@ constructor(
             LayoutInflater.from(context).inflate(R.layout.qs_tile_label, this, false)
                 as IgnorableChildLinearLayout
         label = labelContainer.requireViewById(R.id.tile_label)
+        label.isAllCaps = true
+        label.textSize = 10f
         secondaryLabel = labelContainer.requireViewById(R.id.app_label)
+        secondaryLabel.visibility = GONE
         if (collapsed) {
             labelContainer.ignoreLastView = true
             // Ideally, it'd be great if the parent could set this up when measuring just this child
@@ -839,6 +840,8 @@ constructor(
     }
 
     private fun loadSideViewDrawableIfNecessary(state: QSTile.State) {
+        sideView.visibility = GONE
+        return
         if (state.sideViewCustomDrawable != null) {
             customDrawableView.setImageDrawable(state.sideViewCustomDrawable)
             customDrawableView.visibility = VISIBLE

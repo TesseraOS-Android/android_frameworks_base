@@ -206,11 +206,10 @@ public class QSIconViewImpl extends QSIconView {
     }
 
     protected int getColor(QSTile.State state) {
-        if (qsNewTiles()) {
-            return getCachedIconColorForState(state);
-        } else {
-            return getIconColorForState(getContext(), state);
+        if (state.disabledByPolicy || state.state == Tile.STATE_UNAVAILABLE) {
+            return 0xFF777777;
         }
+        return 0xFFFFFFFF;
     }
 
     private void animateGrayScale(int fromColor, int toColor, ImageView iv,

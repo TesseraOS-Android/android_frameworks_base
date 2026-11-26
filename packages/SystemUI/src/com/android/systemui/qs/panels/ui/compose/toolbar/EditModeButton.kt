@@ -87,7 +87,7 @@ fun EditModeButton(
     ) {
         val tooltipState = rememberTooltipState(isPersistent = true)
         val showTooltip = isVisible && viewModel.showTooltip
-        LaunchedEffect(showTooltip) { if (showTooltip) tooltipState.show() }
+        LaunchedEffect(showTooltip) { if (tooltipState.isVisible) tooltipState.dismiss() }
 
         // Make sure to dismiss the tooltip if it's still visible when it shouldn't be due to always
         // composing QS.
@@ -121,7 +121,7 @@ fun EditModeButton(
             tooltip = {
                 DisposableEffect(Unit) { onDispose(viewModel::onTooltipDisposed) }
                 PlainTooltip(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(0.dp),
                     containerColor = tertiaryColor,
                     contentColor = MaterialTheme.colorScheme.onTertiary,
                     shadowElevation = EditModeButtonDefaults.TooltipShadowElevation,
@@ -152,7 +152,7 @@ fun EditModeButton(
         ) {
             IconButton(
                 onClick = viewModel::onButtonClick,
-                shape = RoundedCornerShape(CornerSize(28.dp)),
+                shape = RoundedCornerShape(CornerSize(0.dp)),
                 modifier =
                     Modifier.sysuiResTag("qs_edit_mode_button")
                         .borderOnFocus(

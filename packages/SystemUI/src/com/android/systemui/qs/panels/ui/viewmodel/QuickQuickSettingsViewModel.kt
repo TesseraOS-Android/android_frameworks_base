@@ -83,8 +83,8 @@ constructor(
 
     val tileViewModels by derivedStateOf {
         currentTiles
-            .map { SizedTileImpl(TileViewModel(it.tile, it.spec), it.spec.width()) }
-            .let { splitInRowsSequence(it, columns).take(rows).toList().flatten() }
+            .map { SizedTileImpl(TileViewModel(it.tile, it.spec), 1) }
+            .let { splitInRowsSequence(it, columns).take(1).toList().flatten() }
     }
 
     override suspend fun onActivated(): Nothing {
@@ -101,7 +101,7 @@ constructor(
         fun create(): QuickQuickSettingsViewModel
     }
 
-    private fun TileSpec.width(): Int = if (largeTiles.contains(this)) largeTilesSpan else 1
+    private fun TileSpec.width(): Int = 1
 
     companion object {
         /** Behavior of the media carousel in quick quick settings */

@@ -31,27 +31,12 @@ object ShadeColors {
      */
     @JvmStatic
     fun shadePanel(context: Context, blurSupported: Boolean, withScrim: Boolean): Int {
-        return if (blurSupported) {
-            if (withScrim) {
-                ColorUtils.compositeColors(
-                    shadePanelStandard(context),
-                    shadePanelScrimBehind(context),
-                )
-            } else {
-                shadePanelStandard(context)
-            }
-        } else {
-            shadePanelFallback(context)
-        }
+        return 0xFF000000.toInt()
     }
 
     @JvmStatic
     fun notificationScrim(context: Context, blurSupported: Boolean): Int {
-        return if (blurSupported) {
-            notificationScrimStandard(context)
-        } else {
-            notificationScrimFallback(context)
-        }
+        return 0xFF000000.toInt()
     }
 
     @JvmStatic

@@ -232,34 +232,43 @@ public class SignalDrawable extends DrawableWrapper {
             canvas.translate(width, 0);
             canvas.scale(-1.0f, 1.0f);
         }
-        super.draw(canvas);
-        mCutoutPath.reset();
-        mCutoutPath.setFillType(FillType.WINDING);
-
-        final float padding = Math.round(PAD * width);
-
-        if (isInState(STATE_CARRIER_CHANGE)) {
-            float dotSize = (DOT_SIZE * height);
-            float dotPadding = (DOT_PADDING * height);
-            float dotSpacing = dotPadding + dotSize;
-            float x = width - padding - dotSize;
-            float y = height - padding - dotSize;
-            mForegroundPath.reset();
-            drawDotAndPadding(x, y, dotPadding, dotSize, 2);
-            drawDotAndPadding(x - dotSpacing, y, dotPadding, dotSize, 1);
-            drawDotAndPadding(x - dotSpacing * 2, y, dotPadding, dotSize, 0);
-            canvas.drawPath(mCutoutPath, mTransparentPaint);
-            canvas.drawPath(mForegroundPath, mForegroundPaint);
-        } else if (!newStatusBarIcons() && isInState(STATE_CUT)) {
-            float cutX = (mCutoutWidthFraction * width / VIEWPORT);
-            float cutY = (mCutoutHeightFraction * height / VIEWPORT);
-            mCutoutPath.moveTo(width, height);
-            mCutoutPath.rLineTo(-cutX, 0);
-            mCutoutPath.rLineTo(0, -cutY);
-            mCutoutPath.rLineTo(cutX, 0);
-            mCutoutPath.rLineTo(0, cutY);
-            canvas.drawPath(mCutoutPath, mTransparentPaint);
-            canvas.drawPath(mScaledAttributionPath, mForegroundPaint);
+        final int packedState = getLevel();
+        final int numBins = (packedState & NUM_LEVEL_MASK) >> NUM_LEVEL_SHIFT;
+        final int rawLevel = packedState & LEVEL_MASK;
+        final int maxLevel = numBins > 1 ? (numBins - 1) : 4;
+        final float ratio = maxLevel > 0 ? Math.min(1f, Math.max(0f, (float) rawLevel / (float) maxLevel)) : 0f;
+        final int totalBars = 5;
+        final int activeBars = Math.round(ratio * totalBars);
+        final float padX = width * 0.06f;
+        final float padY = height * 0.10f;
+        final float usableW = width - padX * 2f;
+        final float usableH = height - padY * 2f;
+        final float gap = usableW * 0.08f;
+        final float barW = (usableW - gap * (totalBars - 1)) / totalBars;
+        final float[] fractions = new float[] { 0.24f, 0.42f, 0.60f, 0.78f, 0.96f };
+        final int origAlpha = mForegroundPaint.getAlpha();
+        final int dimAlpha = Math.max(48, (origAlpha * 82) / 255);
+        for (int i = 0; i < totalBars; i++) {
+            float left = padX + i * (barW + gap);
+            float barH = usableH * fractions[i];
+            float top = height - padY - barH;
+            mForegroundPaint.setAlpha(i < activeBars ? origAlpha : dimAlpha);
+            canvas.drawRect(left, top, left + barW, height - padY, mForegroundPaint);
+        }
+        mForegroundPaint.setAlpha(origAlpha);
+        if (isInState(STATE_CUT)) {
+            float stroke = Math.max(1.2f, height * 0.09f);
+            Paint.Style prevStyle = mForegroundPaint.getStyle();
+            float prevStroke = mForegroundPaint.getStrokeWidth();
+            mForegroundPaint.setStyle(Paint.Style.STROKE);
+            mForegroundPaint.setStrokeWidth(stroke);
+            float x0 = padX;
+            float y0 = padY;
+            float sz = Math.min(width, height) * 0.28f;
+            canvas.drawLine(x0, y0, x0 + sz, y0 + sz, mForegroundPaint);
+            canvas.drawLine(x0 + sz, y0, x0, y0 + sz, mForegroundPaint);
+            mForegroundPaint.setStyle(prevStyle);
+            mForegroundPaint.setStrokeWidth(prevStroke);
         }
         if (isRtl) {
             canvas.restore();

@@ -558,34 +558,27 @@ fun BatteryBody(
 
         val s = pathSpec.scaleTo(size.width, size.height)
         scale(scale = s, pivot = Offset.Zero) {
-            if (isFull) {
-                // If full, the frameColor is already the fill color.
-                drawPath(pathSpec.path, frameColor)
-            } else {
-                // 1. Draw body background
-                drawPath(pathSpec.path, frameColor)
-
-                // 2. clip the fill to the level if we have it
-                if (level != null && level > 0) {
-                    clipRect(
-                        left = if (!rtl) 0f else BatteryFrame.innerWidth - level.scaledLevel(),
-                        top = 0f,
-                        right = if (!rtl) level.scaledLevel() else BatteryFrame.innerWidth,
-                        bottom = BatteryFrame.innerHeight,
-                    ) {
-                        // 3. Draw the rounded rect fill fully, it'll be clipped above
-                        drawRoundRect(
-                            color = colors.fill,
-                            topLeft = Offset.Zero,
-                            size =
-                                Size(
-                                    width = BatteryFrame.innerWidth,
-                                    height = BatteryFrame.innerHeight,
-                                ),
-                            CornerRadius(x = BatteryFrame.cornerRadius),
-                        )
-                    }
-                }
+            val strokeW = 1.15f
+            val outlineColor = colors.attribution
+            drawRect(
+                color = outlineColor,
+                topLeft = Offset(strokeW / 2f, strokeW / 2f),
+                size = Size(BatteryFrame.innerWidth - strokeW, BatteryFrame.innerHeight - strokeW),
+                style = Stroke(width = strokeW),
+            )
+            val pad = 2.0f
+            val maxFillW = (BatteryFrame.innerWidth - pad * 2f).coerceAtLeast(0f)
+            val fillH = (BatteryFrame.innerHeight - pad * 2f).coerceAtLeast(0f)
+            val pct = ((level ?: if (isFull) 100 else 0).coerceIn(0, 100)) / 100f
+            val fillW = maxFillW * pct
+            val barColor = if (level != null && level <= 15) Color(0xFFE51400) else outlineColor
+            if (fillW > 0f && glyphs.isEmpty()) {
+                val fillLeft = if (!rtl) pad else pad + (maxFillW - fillW)
+                drawRect(
+                    color = barColor,
+                    topLeft = Offset(fillLeft, pad),
+                    size = Size(fillW, fillH),
+                )
             }
 
             // Next: draw the glyphs
@@ -622,8 +615,11 @@ fun BatteryCap(
         val hasGlyphs = glyphsProvider().isNotEmpty()
         val color = getBatteryFrameColor(isFull = isFull, hasGlyphs = hasGlyphs, colors = colors)
 
-        val s = pathSpec.scaleTo(size.width, size.height)
-        scale(s, pivot = Offset.Zero) { drawPath(pathSpec.path, color = color) }
+        drawRect(
+            color = colors.attribution,
+            topLeft = Offset.Zero,
+            size = size,
+        )
     }
 }
 

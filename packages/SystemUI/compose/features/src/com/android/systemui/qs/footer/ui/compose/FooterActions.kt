@@ -438,7 +438,7 @@ private fun NumberButton(
         Box(Modifier.size(FooterButtonHeight)) {
             Box(
                 Modifier.fillMaxSize()
-                    .clip(CircleShape)
+                    .clip(RoundedCornerShape(0.dp))
                     .indication(interactionSource, LocalIndication.current)
             ) {
                 Text(
@@ -477,13 +477,13 @@ private fun CircleExpandable(
         color = color,
         contentColor = contentColor,
         borderStroke = borderStroke,
-        shape = CircleShape,
+        shape = RoundedCornerShape(0.dp),
         onClick = onClick,
         interactionSource = interactionSource,
         modifier =
             modifier.borderOnFocus(
                 color = MaterialTheme.colorScheme.secondary,
-                cornerSize = CornerSize(percent = 50),
+                cornerSize = CornerSize(0.dp),
             ),
         useModifierBasedImplementation = useModifierBasedImplementation,
         content = content,

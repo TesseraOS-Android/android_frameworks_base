@@ -427,25 +427,18 @@ private fun drawAutoBrightnessButton(
     val view = LocalView.current
     val coroutineScope = rememberCoroutineScope()
     val animatedCornerRadius by animateDpAsState(
-        targetValue = if (autoMode) {
-            SliderTrackRoundedCorner
-        } else {
-            22.5.dp
-        }
+        targetValue = 0.dp
     )
+    val accent = com.android.systemui.theme.TesseraAccent.color()
     val backgroundColor by animateColorAsState(
         targetValue = if (autoMode) {
-            MaterialTheme.colorScheme.primary
+            accent
         } else {
-            LocalAndroidColorScheme.current.surfaceEffect1
+            Color(0xFF1F1F1F)
         }
     )
     val iconTint by animateColorAsState(
-        targetValue = if (autoMode) {
-            MaterialTheme.colorScheme.onPrimary
-        } else {
-            MaterialTheme.colorScheme.onSurface
-        }
+        targetValue = Color.White
     )
     val painterRes = if (autoMode) {
         R.drawable.ic_qs_brightness_auto_on
@@ -575,8 +568,8 @@ data class ContainerColors(val idleColor: Color, val mirrorColor: Color) {
 
 private object Dimensions {
     val SliderBackgroundFrameSize = DpSize(10.dp, 6.dp)
-    val SliderBackgroundRoundedCorner = 24.dp
-    val SliderTrackRoundedCorner = 12.dp
+    val SliderBackgroundRoundedCorner = 0.dp
+    val SliderTrackRoundedCorner = 0.dp
     val IconSize = DpSize(28.dp, 28.dp)
     val IconPadding = 6.dp
     val ThumbTrackGapSize = 6.dp
@@ -620,10 +613,13 @@ object BrightnessSliderMotionTestKeys {
 
 @Composable
 private fun colors(): SliderColors {
+    val accent = com.android.systemui.theme.TesseraAccent.color()
     return SliderDefaults.colors()
         .copy(
-            inactiveTrackColor = LocalAndroidColorScheme.current.surfaceEffect1,
-            activeTickColor = MaterialTheme.colorScheme.onPrimary,
-            inactiveTickColor = MaterialTheme.colorScheme.onSurface,
+            thumbColor = Color.White,
+            activeTrackColor = accent,
+            inactiveTrackColor = Color(0xFF1F1F1F),
+            activeTickColor = Color.White,
+            inactiveTickColor = Color(0xFF888888),
         )
 }

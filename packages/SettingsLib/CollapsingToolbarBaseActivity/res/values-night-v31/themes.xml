@@ -16,10 +16,11 @@
 -->
 <resources>
     <style name="Theme.CollapsingToolbar.Settings" parent="@style/Theme.MaterialComponents.DayNight">
-        <item name="elevationOverlayEnabled">true</item>
-        <item name="elevationOverlayColor">?attr/colorPrimary</item>
-        <item name="colorPrimary">@color/settingslib_primary_dark_device_default_settings</item>
-        <item name="colorAccent">@color/settingslib_accent_device_default_dark</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="android:colorBackground">#FF000000</item>
+        <item name="android:windowBackground">#FF000000</item>
+        <item name="colorPrimary">#FF000000</item>
+        <item name="colorAccent">@android:color/system_accent1_500</item>
     </style>
 
     <!--

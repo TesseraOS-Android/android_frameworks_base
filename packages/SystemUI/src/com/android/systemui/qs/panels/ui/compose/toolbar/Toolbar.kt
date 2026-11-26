@@ -159,7 +159,7 @@ private fun IconButton(
     }
     Expandable(
         color = Color.Unspecified,
-        shape = CircleShape,
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(0.dp),
         onClick = model.onClick,
         modifier =
             modifier.borderOnFocus(MaterialTheme.colorScheme.secondary, CornerSize(percent = 50)),
@@ -173,7 +173,7 @@ private fun IconButton(
             }
         Box(
             modifier =
-                Modifier.size(36.dp).background(color = protectionColor, shape = CircleShape),
+                Modifier.size(36.dp).background(color = Color(0xFF1F1F1F), shape = androidx.compose.foundation.shape.RoundedCornerShape(0.dp)),
             contentAlignment = Alignment.Center,
         ) {
             ToolbarIcon(icon = model.icon, modifier = Modifier.size(24.dp), tint = iconColor)

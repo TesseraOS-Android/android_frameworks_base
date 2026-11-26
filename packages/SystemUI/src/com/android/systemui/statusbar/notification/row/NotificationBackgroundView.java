@@ -87,12 +87,7 @@ public class NotificationBackgroundView extends View implements Dumpable,
                 R.color.notification_state_color_light);
         mDarkColoredStatefulColors = getResources().getColorStateList(
                 R.color.notification_state_color_dark);
-        if (notificationRowTransparency()) {
-            mNormalColor = SurfaceEffectColors.surfaceEffect1(getContext());
-        } else  {
-            mNormalColor = mContext.getColor(
-                    com.android.internal.R.color.materialColorSurfaceContainerHigh);
-        }
+        mNormalColor = 0xFF000000;
         mFocusOverlayStroke = getResources().getDimension(R.dimen.notification_focus_stroke_width);
     }
 
@@ -410,18 +405,8 @@ public class NotificationBackgroundView extends View implements Dumpable,
      * Sets the current top and bottom radius for this background.
      */
     public void setRadius(float topRoundness, float bottomRoundness) {
-        if (topRoundness == mCornerRadii[0] && bottomRoundness == mCornerRadii[4]) {
-            return;
-        }
-        mBottomIsRounded = bottomRoundness != 0.0f;
-        mCornerRadii[0] = topRoundness;
-        mCornerRadii[1] = topRoundness;
-        mCornerRadii[2] = topRoundness;
-        mCornerRadii[3] = topRoundness;
-        mCornerRadii[4] = bottomRoundness;
-        mCornerRadii[5] = bottomRoundness;
-        mCornerRadii[6] = bottomRoundness;
-        mCornerRadii[7] = bottomRoundness;
+        mBottomIsRounded = false;
+        Arrays.fill(mCornerRadii, 0f);
         updateBackgroundRadii();
     }
 

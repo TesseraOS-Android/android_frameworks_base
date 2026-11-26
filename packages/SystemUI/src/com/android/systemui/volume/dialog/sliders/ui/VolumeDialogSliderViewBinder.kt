@@ -90,12 +90,15 @@ private fun VolumeDialogSlider(
     isVolumeDialogVertical: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val accent = com.android.systemui.theme.TesseraAccent.color()
     val colors =
         SliderDefaults.colors(
-            activeTickColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            disabledActiveTickColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            disabledInactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            thumbColor = androidx.compose.ui.graphics.Color.White,
+            activeTrackColor = accent,
+            activeTickColor = accent,
+            inactiveTrackColor = androidx.compose.ui.graphics.Color(0xFF1F1F1F),
+            disabledActiveTickColor = androidx.compose.ui.graphics.Color(0xFF1F1F1F),
+            disabledInactiveTrackColor = androidx.compose.ui.graphics.Color(0xFF1F1F1F),
         )
     val collectedSliderStateModel by viewModel.state.collectAsStateWithLifecycle(null)
     val sliderStateModel = collectedSliderStateModel ?: return

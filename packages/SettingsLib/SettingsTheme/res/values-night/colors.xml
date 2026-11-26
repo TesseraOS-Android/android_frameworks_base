@@ -16,9 +16,9 @@
 -->
 
 <resources>
-    <color name="settingslib_materialColorPrimary">#83D6C7</color>
-    <color name="settingslib_materialColorOnPrimary">#003730</color>
-    <color name="settingslib_materialColorPrimaryContainer">#005047</color>
+    <color name="settingslib_materialColorPrimary">@android:color/system_accent1_500</color>
+    <color name="settingslib_materialColorOnPrimary">#FFFFFFFF</color>
+    <color name="settingslib_materialColorPrimaryContainer">@android:color/system_accent1_500</color>
     <color name="settingslib_materialColorOnPrimaryContainer">#A1F1E2</color>
     <color name="settingslib_materialColorPrimaryInverse">#A1F1E2</color>
     <color name="settingslib_materialColorSecondary">#B1CCC6</color>
@@ -35,21 +35,21 @@
     <color name="settingslib_materialColorOnErrorContainer">#F9DEDC</color>
     <color name="settingslib_materialColorOutline">#919191</color>
     <color name="settingslib_materialColorOutlineVariant">#474747</color>
-    <color name="settingslib_materialColorBackground">#131313</color>
-    <color name="settingslib_materialColorOnBackground">#E5E2E1</color>
-    <color name="settingslib_materialColorSurface">#131313</color>
-    <color name="settingslib_materialColorOnSurface">#E5E2E1</color>
+    <color name="settingslib_materialColorBackground">#FF000000</color>
+    <color name="settingslib_materialColorOnBackground">#FFFFFFFF</color>
+    <color name="settingslib_materialColorSurface">#FF000000</color>
+    <color name="settingslib_materialColorOnSurface">#FFFFFFFF</color>
     <color name="settingslib_materialColorSurfaceVariant">#474747</color>
-    <color name="settingslib_materialColorOnSurfaceVariant">#C7C7C7</color>
+    <color name="settingslib_materialColorOnSurfaceVariant">#FF888888</color>
     <color name="settingslib_materialColorSurfaceInverse">#E5E2E1</color>
     <color name="settingslib_materialColorOnSurfaceInverse">#303030</color>
-    <color name="settingslib_materialColorSurfaceBright">#393939</color>
-    <color name="settingslib_materialColorSurfaceDim">#131313</color>
-    <color name="settingslib_materialColorSurfaceContainer">#1F1F1F</color>
-    <color name="settingslib_materialColorSurfaceContainerLowest">#1B1B1B</color>
-    <color name="settingslib_materialColorSurfaceContainerLow">#0E0E0E</color>
-    <color name="settingslib_materialColorSurfaceContainerHigh">#2A2A2A</color>
-    <color name="settingslib_materialColorSurfaceContainerHighest">#343434</color>
+    <color name="settingslib_materialColorSurfaceBright">#FF000000</color>
+    <color name="settingslib_materialColorSurfaceDim">#FF000000</color>
+    <color name="settingslib_materialColorSurfaceContainer">#FF000000</color>
+    <color name="settingslib_materialColorSurfaceContainerLowest">#FF000000</color>
+    <color name="settingslib_materialColorSurfaceContainerLow">#FF000000</color>
+    <color name="settingslib_materialColorSurfaceContainerHigh">#FF000000</color>
+    <color name="settingslib_materialColorSurfaceContainerHighest">#FF000000</color>
 
     <color name="settingslib_colorBackgroundLevel_high">@color/m3_ref_palette_red60</color>
     <color name="settingslib_colorContentLevel_high">@color/m3_ref_palette_red10</color>
