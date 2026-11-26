@@ -39,7 +39,6 @@ import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
@@ -415,7 +414,6 @@ private object SelectionDefaults {
     const val RESIZING_PILL_ANGLE_RAD = 0f
 
     @Composable
-    @ReadOnlyComposable
     fun TileState.decoration(): Decoration {
         return when (this) {
             Removable -> removalBadge()
@@ -427,13 +425,12 @@ private object SelectionDefaults {
     }
 
     @Composable
-    @ReadOnlyComposable
     fun removalBadge(): VisibleDecoration {
         return with(LocalDensity.current) {
             VisibleDecoration(
                 iconAlpha = 1f,
                 borderAlpha = 0f,
-                color = com.android.systemui.theme.TesseraAccent.color()Container,
+                color = com.android.systemui.theme.TesseraAccent.color(),
                 size = Size(BadgeSize.toPx()),
                 angle = BADGE_ANGLE_RAD,
                 offset = Offset(BadgeXOffset.toPx(), BadgeYOffset.toPx()),
@@ -442,7 +439,6 @@ private object SelectionDefaults {
     }
 
     @Composable
-    @ReadOnlyComposable
     fun resizingHandle(): VisibleDecoration {
         return with(LocalDensity.current) {
             VisibleDecoration(
