@@ -50,7 +50,7 @@ constructor(
     desktopAudioTileDetailsFeatureInteractor: DesktopAudioTileDetailsFeatureInteractor,
 ) : ComponentDialog(context, R.style.Theme_SystemUI_Dialog_Volume) {
     // Use horizontal volume dialog if the audio tile details view is enabled
-    private val isVolumeDialogVertical = !desktopAudioTileDetailsFeatureInteractor.isEnabled()
+    private val isVolumeDialogVertical = false
 
     private var volumePanelOnLeft: Boolean = false
 
@@ -94,7 +94,7 @@ constructor(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT,
             )
-            win.setGravity(Gravity.TOP or side)
+            win.setGravity(Gravity.TOP or Gravity.FILL_HORIZONTAL)
         }
     }
 

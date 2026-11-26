@@ -38,7 +38,7 @@ constructor(
 ) {
 
     // Use horizontal volume dialog if the audio tile details view is enabled
-    private val isVolumeDialogVertical = !desktopAudioTileDetailsFeatureInteractor.isEnabled()
+    private val isVolumeDialogVertical = false
 
     /**
      * [viewsToAnimate] is an array of [View] to be affected by the overscroll animation. [view] is

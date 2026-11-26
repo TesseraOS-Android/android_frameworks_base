@@ -47,7 +47,7 @@ constructor(
 ) {
 
     // Use horizontal volume dialog if the audio tile details view is enabled
-    private val isVolumeDialogVertical = !desktopAudioTileDetailsFeatureInteractor.isEnabled()
+    private val isVolumeDialogVertical = false
 
     /**
      * This is the ratio between the pointer distance and the dialog offset. The pointer has to

@@ -146,9 +146,10 @@ constructor(
                             bottom = getSliderVerticalMargin() - view.paddingBottom,
                         )
                     } else {
+                        val sideMargin = (56 * view.resources.displayMetrics.density).toInt()
                         mainSliderContainer?.updateMargin(
-                            left = getSliderVerticalMargin() - view.paddingLeft,
-                            right = getSliderVerticalMargin() - view.paddingRight,
+                            left = sideMargin,
+                            right = sideMargin,
                         )
                     }
                     WindowInsets.CONSUMED
@@ -223,15 +224,10 @@ constructor(
      * @param isLeft whether the dialog is positioned on the left side of the screen.
      */
     private fun View.applyAnimationProgress(fraction: Float, isLeft: Boolean) {
-        alpha = ceil(fraction)
-
-        val startTranslationX = if (isLeft) {
-            -width.toFloat()
-        } else {
-            width.toFloat()
-        }
-
-        translationX = lerp(startTranslationX, 0f, fraction)
+        alpha = fraction.coerceIn(0f, 1f)
+        translationX = 0f
+        val h = if (height > 0) height.toFloat() else (96f * resources.displayMetrics.density)
+        translationY = lerp(-h, 0f, fraction)
     }
 
     private suspend fun View.applyVerticalOffset(offsetPx: Float, shouldAnimate: Boolean) {

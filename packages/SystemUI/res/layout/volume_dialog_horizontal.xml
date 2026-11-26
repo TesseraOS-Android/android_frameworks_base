@@ -21,33 +21,25 @@
     android:layout_height="wrap_content"
     android:layout_gravity="top"
     android:alpha="0"
-    android:clipChildren="false"
-    android:minHeight="@dimen/volume_dialog_window_width">
+    android:clipChildren="false">
 
     <View
         android:id="@+id/volume_dialog_background"
         android:layout_width="0dp"
-        android:layout_height="@dimen/volume_dialog_width"
-        android:layout_marginStart="@dimen/volume_dialog_background_top_margin"
-        android:layout_marginEnd="@dimen/volume_dialog_background_margin_negative"
+        android:layout_height="76dp"
         android:background="@drawable/volume_dialog_background"
-        app:layout_constraintStart_toStartOf="@+id/volume_dialog_main_slider_container"
-        app:layout_constraintEnd_toEndOf="@+id/volume_dialog_bottom_section_container"
-        app:layout_constraintBottom_toBottomOf="@+id/volume_dialog_main_slider_container"
-        app:layout_constraintTop_toTopOf="@+id/volume_dialog_main_slider_container" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <FrameLayout
         android:id="@+id/volume_dialog_top_section_container"
-        android:layout_width="0dp"
+        android:layout_width="52dp"
         android:layout_height="0dp"
-        android:layout_marginEnd="@dimen/volume_dialog_components_spacing"
         android:clipChildren="false"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/volume_dialog_main_slider_container"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="@+id/volume_dialog_background"
-        app:layout_constraintWidth_default="spread"
-        app:layout_constraintHeight_default="spread">
+        app:layout_constraintTop_toTopOf="@+id/volume_dialog_background"
+        app:layout_constraintBottom_toBottomOf="@+id/volume_dialog_background">
 
         <include layout="@layout/volume_dialog_top_section" />
     </FrameLayout>
@@ -56,29 +48,22 @@
         android:id="@+id/volume_dialog_main_slider_container"
         layout="@layout/volume_dialog_slider"
         android:layout_width="0dp"
-        android:layout_height="@dimen/volume_dialog_slider_width"
-        android:layout_marginStart="@dimen/volume_dialog_slider_vertical_margin"
-        android:layout_marginEnd="@dimen/volume_dialog_slider_vertical_margin"
-        android:layout_marginTop="@dimen/volume_dialog_window_margin"
+        android:layout_height="72dp"
+        android:layout_marginStart="56dp"
+        android:layout_marginEnd="56dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintWidth_max="@dimen/volume_dialog_slider_height"
-        app:layout_constraintHorizontal_bias="1" />
+        app:layout_constraintTop_toTopOf="@+id/volume_dialog_background"
+        app:layout_constraintBottom_toBottomOf="@+id/volume_dialog_background" />
 
     <FrameLayout
         android:id="@+id/volume_dialog_bottom_section_container"
-        android:layout_width="0dp"
+        android:layout_width="52dp"
         android:layout_height="0dp"
-        android:layout_marginStart="@dimen/volume_dialog_components_spacing"
         android:clipChildren="false"
-        app:layout_constraintStart_toEndOf="@+id/volume_dialog_main_slider_container"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="@+id/volume_dialog_background"
-        app:layout_constraintBottom_toBottomOf="@+id/volume_dialog_background"
-        app:layout_constraintWidth_default="wrap"
-        app:layout_constraintHeight_default="wrap"
-        app:layout_constraintHorizontal_bias="0">
+        app:layout_constraintBottom_toBottomOf="@+id/volume_dialog_background">
 
         <include layout="@layout/volume_dialog_bottom_section" />
     </FrameLayout>
@@ -87,17 +72,12 @@
         android:id="@+id/volume_dialog_floating_sliders_container"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/volume_dialog_floating_sliders_vertical_padding_negative"
-        android:layout_marginEnd="@dimen/volume_dialog_floating_sliders_vertical_padding_negative"
         android:clipChildren="false"
         android:clipToOutline="false"
         android:clipToPadding="false"
-        android:divider="@drawable/volume_dialog_floating_sliders_spacer"
-        android:gravity="end"
         android:orientation="vertical"
-        android:showDividers="middle|beginning|end"
-        app:layout_constraintStart_toStartOf="@+id/volume_dialog_main_slider_container"
-        app:layout_constraintEnd_toEndOf="@+id/volume_dialog_main_slider_container"
-        app:layout_constraintBottom_toTopOf="@+id/volume_dialog_background" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/volume_dialog_background" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

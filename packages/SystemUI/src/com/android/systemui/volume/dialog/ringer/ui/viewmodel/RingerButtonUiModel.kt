@@ -17,13 +17,9 @@
 package com.android.systemui.volume.dialog.ringer.ui.viewmodel
 
 import android.content.Context
-import com.android.internal.R as internalR
-import com.android.settingslib.Utils
-import com.android.systemui.res.R
+import android.provider.Settings
 
-/** Models the UI state of ringer button */
 data class RingerButtonUiModel(
-    /** Icon color. */
     val tintColor: Int,
     val backgroundColor: Int,
     val cornerRadius: Int,
@@ -31,20 +27,22 @@ data class RingerButtonUiModel(
     companion object {
         fun getUnselectedButton(context: Context): RingerButtonUiModel {
             return RingerButtonUiModel(
-                tintColor = context.getColor(internalR.color.materialColorOnSurface),
-                backgroundColor = context.getColor(
-                    internalR.color.materialColorSurfaceContainerHighest),
-                cornerRadius = context.resources.getDimensionPixelSize(
-                    R.dimen.volume_dialog_background_square_corner_radius),
+                tintColor = 0xFFFFFFFF.toInt(),
+                backgroundColor = 0xFF000000.toInt(),
+                cornerRadius = 0,
             )
         }
 
         fun getSelectedButton(context: Context): RingerButtonUiModel {
+            val accent = Settings.Secure.getInt(
+                context.contentResolver,
+                "tessera_accent_color",
+                0xFF0050EF.toInt(),
+            )
             return RingerButtonUiModel(
-                tintColor = context.getColor(internalR.color.materialColorOnPrimary),
-                backgroundColor = context.getColor(internalR.color.materialColorPrimary),
-                cornerRadius = context.resources.getDimensionPixelSize(
-                    R.dimen.volume_dialog_ringer_selected_button_background_radius),
+                tintColor = 0xFFFFFFFF.toInt(),
+                backgroundColor = accent,
+                cornerRadius = 0,
             )
         }
     }

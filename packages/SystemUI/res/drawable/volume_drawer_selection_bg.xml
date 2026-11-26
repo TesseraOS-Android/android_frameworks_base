@@ -17,10 +17,10 @@
     xmlns:androidprv="http://schemas.android.com/apk/prv/res/android"
     android:inset="4dp">
     <shape>
-        <corners android:radius="@dimen/volume_dialog_ringer_selected_button_background_radius" />
+        <corners android:radius="0dp" />
         <size
             android:width="@dimen/volume_dialog_ringer_drawer_button_size"
             android:height="@dimen/volume_dialog_ringer_drawer_button_size" />
-        <solid android:color="@androidprv:color/materialColorPrimary" />
+        <solid android:color="#FF0050EF" />
     </shape>
 </inset>
