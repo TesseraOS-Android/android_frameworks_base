@@ -21,11 +21,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import com.android.settingslib.spa.framework.common.SpaEnvironmentFactory
 
-/**
- * The Material 3 Theme for Settings.
- */
 @Composable
 fun SettingsTheme(content: @Composable () -> Unit) {
     val isDarkTheme = isSystemInDarkTheme()
@@ -42,6 +38,4 @@ fun SettingsTheme(content: @Composable () -> Unit) {
     }
 }
 
-val isSpaExpressiveEnabled by lazy {
-    SpaEnvironmentFactory.optionalInstance?.isSpaExpressiveEnabled ?: true
-}
+val isSpaExpressiveEnabled: Boolean = false

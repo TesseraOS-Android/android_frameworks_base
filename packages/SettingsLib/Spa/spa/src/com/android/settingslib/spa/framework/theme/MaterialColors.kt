@@ -16,38 +16,93 @@
 
 package com.android.settingslib.spa.framework.theme
 
-import android.os.Build
+import android.content.Context
+import android.database.ContentObserver
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+
+private const val TESSERA_ACCENT_KEY = "tessera_accent_color"
+private const val DEFAULT_COBALT = 0xFF0050EF.toInt()
+
+private fun readTesseraAccent(context: Context): Color {
+    return try {
+        val raw = Settings.Secure.getInt(context.contentResolver, TESSERA_ACCENT_KEY, DEFAULT_COBALT)
+        Color(raw or 0xFF000000.toInt())
+    } catch (_: Throwable) {
+        Color(DEFAULT_COBALT)
+    }
+}
 
 @Composable
 internal fun materialColorScheme(isDarkTheme: Boolean): ColorScheme {
     val context = LocalContext.current
-    return remember(isDarkTheme) {
-        when {
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-                if (isDarkTheme) dynamicDarkColorScheme(context)
-                else dynamicLightColorScheme(context)
+    var accent by remember { mutableStateOf(readTesseraAccent(context)) }
+    DisposableEffect(context) {
+        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) {
+                accent = readTesseraAccent(context)
             }
-            isDarkTheme -> darkColorScheme()
-            else -> lightColorScheme()
         }
+        try {
+            context.contentResolver.registerContentObserver(
+                Settings.Secure.getUriFor(TESSERA_ACCENT_KEY),
+                false,
+                observer,
+            )
+        } catch (_: Throwable) {
+        }
+        onDispose {
+            try {
+                context.contentResolver.unregisterContentObserver(observer)
+            } catch (_: Throwable) {
+            }
+        }
+    }
+    return remember(accent) {
+        darkColorScheme(
+            primary = accent,
+            onPrimary = Color.White,
+            primaryContainer = accent,
+            onPrimaryContainer = Color.White,
+            secondary = accent,
+            onSecondary = Color.White,
+            secondaryContainer = Color(0xFF1F1F1F),
+            onSecondaryContainer = Color.White,
+            tertiary = accent,
+            onTertiary = Color.White,
+            background = Color.Black,
+            onBackground = Color.White,
+            surface = Color.Black,
+            onSurface = Color.White,
+            surfaceVariant = Color.Black,
+            onSurfaceVariant = Color(0xFF999999),
+            surfaceContainerLowest = Color.Black,
+            surfaceContainerLow = Color.Black,
+            surfaceContainer = Color.Black,
+            surfaceContainerHigh = Color(0xFF111111),
+            surfaceContainerHighest = Color(0xFF1F1F1F),
+            outline = Color(0xFF333333),
+            outlineVariant = Color(0xFF222222),
+        )
     }
 }
 
 val ColorScheme.divider: Color
-    get() = onSurface.copy(SettingsOpacity.Divider)
+    get() = Color(0xFF222222)
 
 val ColorScheme.surfaceTone: Color
-    get() = primary.copy(SettingsOpacity.SurfaceTone)
+    get() = Color.Black
 
-/** The overall background color in Settings. */
 val ColorScheme.settingsBackground: Color
-    get() = surfaceContainer
+    get() = Color.Black

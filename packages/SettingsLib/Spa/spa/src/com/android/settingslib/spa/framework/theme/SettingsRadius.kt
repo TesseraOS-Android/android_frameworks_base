@@ -20,10 +20,10 @@ import androidx.compose.ui.unit.dp
 
 object SettingsRadius {
     val none = 0.dp
-    val extraSmall2 = 4.dp
-    val medium = 12.dp
-    val large1 = 16.dp
-    val large2 = 20.dp
-    val large3 = 24.dp
-    val extraLarge1 = 28.dp
+    val extraSmall2 = 0.dp
+    val medium = 0.dp
+    val large1 = 0.dp
+    val large2 = 0.dp
+    val large3 = 0.dp
+    val extraLarge1 = 0.dp
 }
