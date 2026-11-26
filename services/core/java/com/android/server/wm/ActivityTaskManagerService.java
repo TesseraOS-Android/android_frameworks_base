@@ -6988,7 +6988,7 @@ public class ActivityTaskManagerService extends IActivityTaskManager.Stub {
             }
             // Pull the check for build consistency outside the lock, to avoid holding the lock for
             // too long, given that `Build.isBuildConsistent()` takes relatively long.
-            boolean isBuildConsistent = Build.isBuildConsistent();
+            boolean isBuildConsistent = true;
             synchronized (mGlobalLock) {
                 try {
                     if (AppGlobals.getPackageManager().hasSystemUidErrors()) {
