@@ -28,6 +28,7 @@ import android.graphics.Color
 import android.graphics.PorterDuff
 import android.graphics.Rect
 import android.graphics.drawable.Drawable
+import android.provider.Settings
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
 import android.graphics.drawable.RippleDrawable
@@ -120,7 +121,8 @@ constructor(
             updateHeight()
         }
 
-    private val colorActive = Utils.getColorAttrDefaultColor(context, android.R.attr.colorAccent)
+    private val colorActive: Int
+        get() = Settings.Secure.getInt(context.contentResolver, "tessera_accent_color", 0xFF0050EF.toInt())
     private val colorInactive = 0xFF1F1F1F.toInt()
     private val colorUnavailable = 0xFF141414.toInt()
 
@@ -708,13 +710,8 @@ constructor(
         }
         if (!Objects.equals(secondaryLabel.text, state.secondaryLabel)) {
             secondaryLabel.text = state.secondaryLabel
-            secondaryLabel.visibility =
-                if (TextUtils.isEmpty(state.secondaryLabel)) {
-                    GONE
-                } else {
-                    VISIBLE
-                }
         }
+        secondaryLabel.visibility = GONE
 
         // Colors
         if (state.state != lastState || state.disabledByPolicy != lastDisabledByPolicy) {
