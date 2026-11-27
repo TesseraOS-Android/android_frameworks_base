@@ -206,7 +206,7 @@ public class ScreenMediaRecorder extends MediaProjection.Callback {
         refreshRate = dimens[2];
         int resRatio = mLowQuality ? LOW_VIDEO_FRAME_RATE_TO_RESOLUTION_RATIO
                 : VIDEO_FRAME_RATE_TO_RESOLUTION_RATIO;
-        int vidBitRate = width * height * refreshRate / VIDEO_FRAME_RATE * resRatio;
+        int vidBitRate = Math.min(width * height * refreshRate / VIDEO_FRAME_RATE * resRatio, 16_000_000);
         long maxFilesize = mLongerDuration ? MAX_FILESIZE_BYTES_LONGER : MAX_FILESIZE_BYTES;
         if (!mHEVC) {
             mMediaRecorder.setVideoEncoder(MediaRecorder.VideoEncoder.H264);
@@ -218,8 +218,8 @@ public class ScreenMediaRecorder extends MediaProjection.Callback {
             mMediaRecorder.setVideoEncoder(MediaRecorder.VideoEncoder.HEVC);
             mMediaRecorder.setVideoEncodingProfileLevel(
                     MediaCodecInfo.CodecProfileLevel.HEVCProfileMain,
-                    mLowQuality ? MediaCodecInfo.CodecProfileLevel.HEVCHighTierLevel31
-                    : MediaCodecInfo.CodecProfileLevel.HEVCHighTierLevel41);
+                    mLowQuality ? MediaCodecInfo.CodecProfileLevel.HEVCMainTierLevel31
+                    : MediaCodecInfo.CodecProfileLevel.HEVCMainTierLevel41);
         }
         mMediaRecorder.setVideoSize(width, height);
         mMediaRecorder.setVideoFrameRate(refreshRate);
