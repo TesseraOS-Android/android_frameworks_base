@@ -97,6 +97,11 @@ public final class NavigationBarTransitions extends BarTransitions implements
         }
     }
 
+    @Override
+    public boolean isAlwaysOpaque() {
+        return mNavBarMode == NAV_BAR_MODE_3BUTTON || super.isAlwaysOpaque();
+    }
+
     public void init() {
         applyModeBackground(-1, getMode(), false /*animate*/);
         applyLightsOut(false /*animate*/, true /*force*/);
@@ -186,6 +191,9 @@ public final class NavigationBarTransitions extends BarTransitions implements
 
     @Override
     public void applyDarkIntensity(float darkIntensity) {
+        if (mNavBarMode == NAV_BAR_MODE_3BUTTON) {
+            darkIntensity = 0f;
+        }
         SparseArray<ButtonDispatcher> buttonDispatchers = mView.getButtonDispatchers();
         for (int i = buttonDispatchers.size() - 1; i >= 0; i--) {
             buttonDispatchers.valueAt(i).setDarkIntensity(darkIntensity);
