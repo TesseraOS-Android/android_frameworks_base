@@ -144,7 +144,7 @@ fun InteractiveTileContainer(
                 Modifier.fillMaxSize()
                     .drawWithCache {
                         val radius = min(decorationSize.width, decorationSize.height) / 2f
-                        val cornerRadius = CornerRadius(radius)
+                        val cornerRadius = CornerRadius.Zero
                         val path = Path()
                         onDrawWithContent {
                             val rect = Rect(center - decorationSize.center, decorationSize)
@@ -174,7 +174,7 @@ fun InteractiveTileContainer(
                 Icon(
                     Icons.Default.Remove,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    tint = Color.White,
                     modifier =
                         Modifier.size(size).align(Alignment.Center).graphicsLayer {
                             this.alpha = badgeIconAlpha
@@ -241,10 +241,10 @@ fun StaticTileBadge(
             Icon(
                 icon,
                 contentDescription = contentDescription,
-                tint = MaterialTheme.colorScheme.onPrimary,
+                tint = Color.White,
                 modifier =
                     Modifier.size(size).align(Alignment.Center).drawBehind {
-                        drawCircle(primaryColor, radius = BadgeSize.toPx() / 2)
+                        val bs = BadgeSize.toPx(); drawRect(primaryColor, topLeft = Offset((this.size.width - bs) / 2f, (this.size.height - bs) / 2f), size = Size(bs, bs))
                     },
             )
         }

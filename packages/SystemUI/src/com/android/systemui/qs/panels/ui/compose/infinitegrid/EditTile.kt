@@ -1367,7 +1367,7 @@ fun EditTile(
         // Icon
         Box(
             Modifier.size(ToggleTargetSize).thenIf(tile.isDualTarget) {
-                Modifier.drawBehind { drawCircle(colors.iconBackground, alpha = progress()) }
+                Modifier.drawBehind { drawRect(colors.iconBackground, alpha = progress()) }
             }
         ) {
             SmallTileContent(
@@ -1406,7 +1406,7 @@ private object EditModeTileDefaults {
     const val AVAILABLE_TILES_GRID_ALPHA = .32f
     val CurrentTilesGridPadding = 10.dp
     val AvailableTilesGridMinHeight = 200.dp
-    val GridBackgroundCornerRadius = 28.dp
+    val GridBackgroundCornerRadius = 0.dp
     val TilePlacementSpec =
         spring(
             stiffness = Spring.StiffnessMediumLow,
