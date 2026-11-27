@@ -164,12 +164,12 @@ public class KeyButtonRipple extends Drawable {
             final float corner = horizontal ? cy : cx;
 
             if (mType == Type.ROUNDED_RECT) {
-                canvas.drawRoundRect(cx - rx, cy - ry, cx + rx, cy + ry, corner, corner, p);
+                canvas.drawRect(cx - rx, cy - ry, cx + rx, cy + ry, p);
             } else {
                 canvas.save();
                 canvas.translate(cx, cy);
                 float r = Math.min(rx, ry);
-                canvas.drawOval(-r, -r, r, r, p);
+                canvas.drawRect(-r, -r, r, r, p);
                 canvas.restore();
             }
         }
@@ -212,14 +212,13 @@ public class KeyButtonRipple extends Drawable {
     private void drawHardware(RecordingCanvas c) {
         if (mDrawingHardwareGlow) {
             if (mType == Type.ROUNDED_RECT) {
-                c.drawRoundRect(mLeftProp, mTopProp, mRightProp, mBottomProp, mRxProp, mRyProp,
-                        mPaintProp);
+                c.drawRect(mLeftProp, mTopProp, mRightProp, mBottomProp, mPaintProp);
             } else {
                 CanvasProperty<Float> cx = CanvasProperty.createFloat(getBounds().width() / 2);
                 CanvasProperty<Float> cy = CanvasProperty.createFloat(getBounds().height() / 2);
                 int d = Math.min(getBounds().width(), getBounds().height());
                 CanvasProperty<Float> r = CanvasProperty.createFloat(1.0f * d / 2);
-                c.drawCircle(cx, cy, r, mPaintProp);
+                c.drawRect(CanvasProperty.createFloat(0f), CanvasProperty.createFloat(0f), CanvasProperty.createFloat(getBounds().width()), CanvasProperty.createFloat(getBounds().height()), mPaintProp);
             }
         }
     }
