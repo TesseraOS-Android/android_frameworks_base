@@ -116,27 +116,14 @@ fun VolumeSlider(
     onValueChangeFinished: (() -> Unit)? = null,
     button: (@Composable RowScope.() -> Unit)? = null,
     showLabel: Boolean = true,
-    dimensions: VolumeSliderDimensions = VolumeSliderDimensions.Defaults,
+    dimensions: VolumeSliderDimensions = VolumeSliderDimensions.Defaults
 ) {
-    if (!Flags.volumeRedesign()) {
-        LegacyVolumeSlider(
-            state = state,
-            onValueChange = onValueChange,
-            onIconTapped = onIconTapped,
-            sliderColors = sliderColors,
-            onValueChangeFinished = onValueChangeFinished,
-            modifier = modifier,
-            hapticsViewModelFactory = hapticsViewModelFactory,
-        )
-        return
-    }
-
     if (state is SliderState.Empty) {
-        Spacer(modifier = modifier.fillMaxWidth().height(56.dp))
+        Spacer(modifier = modifier.fillMaxWidth().height(52.dp))
         return
     }
 
-    val accent = TesseraAccent.color()
+    val accent = com.android.systemui.theme.TesseraAccent.color()
     val minVal = state.valueRange.start
     val maxVal = state.valueRange.endInclusive
     val span = (maxVal - minVal).coerceAtLeast(1f)
@@ -179,26 +166,26 @@ fun VolumeSlider(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
-                modifier =
-                    Modifier.weight(1f)
-                        .height(28.dp)
-                        .onSizeChanged { trackWidthPx = it.width.toFloat().coerceAtLeast(1f) }
-                        .pointerInput(minVal, maxVal, state.isEnabled) {
-                            detectTapGestures { offset ->
-                                updateFromX(offset.x)
-                                onValueChangeFinished?.invoke()
-                            }
+                modifier = Modifier
+                    .weight(1f)
+                    .height(28.dp)
+                    .onSizeChanged { trackWidthPx = it.width.toFloat().coerceAtLeast(1f) }
+                    .pointerInput(minVal, maxVal, state.isEnabled) {
+                        detectTapGestures { offset ->
+                            updateFromX(offset.x)
+                            onValueChangeFinished?.invoke()
                         }
-                        .pointerInput(minVal, maxVal, state.isEnabled) {
-                            detectHorizontalDragGestures(
-                                onDragStart = { offset -> updateFromX(offset.x) },
-                                onDragEnd = { onValueChangeFinished?.invoke() },
-                                onHorizontalDrag = { change, _ ->
-                                    change.consume()
-                                    updateFromX(change.position.x)
-                                },
-                            )
-                        },
+                    }
+                    .pointerInput(minVal, maxVal, state.isEnabled) {
+                        detectHorizontalDragGestures(
+                            onDragStart = { offset -> updateFromX(offset.x) },
+                            onDragEnd = { onValueChangeFinished?.invoke() },
+                            onHorizontalDrag = { change, _ ->
+                                change.consume()
+                                updateFromX(change.position.x)
+                            },
+                        )
+                    },
                 contentAlignment = Alignment.CenterStart,
             ) {
                 Canvas(modifier = Modifier.fillMaxWidth().height(16.dp)) {
@@ -216,8 +203,7 @@ fun VolumeSlider(
                         size = Size(fillW, barH),
                     )
                     val thumbW = 4.dp.toPx()
-                    val thumbX =
-                        (fillW - thumbW / 2f).coerceIn(0f, (size.width - thumbW).coerceAtLeast(0f))
+                    val thumbX = (fillW - thumbW / 2f).coerceIn(0f, (size.width - thumbW).coerceAtLeast(0f))
                     drawRect(
                         color = Color.White,
                         topLeft = Offset(thumbX, 0f),
@@ -227,9 +213,9 @@ fun VolumeSlider(
             }
             state.icon?.let { icon ->
                 Box(
-                    modifier =
-                        Modifier.size(32.dp)
-                            .clickable(enabled = state.isEnabled) { onIconTapped() },
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clickable(enabled = state.isEnabled) { onIconTapped() },
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
