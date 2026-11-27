@@ -235,7 +235,7 @@ private fun TesseraSearchScreen(
                 .padding(horizontal = 24.dp, vertical = 16.dp)
     ) {
         Text(
-            text = "pesquisar",
+            text = "Pesquisar",
             color = Color.White,
             fontSize = 36.sp,
             fontWeight = FontWeight.Light,
@@ -269,7 +269,7 @@ private fun TesseraSearchScreen(
             Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                 if (query.isEmpty()) {
                     Text(
-                        text = "apps, configurações ou web",
+                        text = "Apps, configurações ou web",
                         color = Color(0xFF888888),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Light,
@@ -320,7 +320,7 @@ private fun TesseraSearchScreen(
                 item(key = "web_search") {
                     Column {
                         Text(
-                            text = "web",
+                            text = "Web",
                             color = accent,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Normal,
@@ -335,7 +335,7 @@ private fun TesseraSearchScreen(
                                     .padding(horizontal = 16.dp, vertical = 14.dp)
                         ) {
                             Text(
-                                text = "pesquisar \"$trimmed\" na web",
+                                text = "Pesquisar \"$trimmed\" na web",
                                 color = Color.White,
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Light,
@@ -350,7 +350,7 @@ private fun TesseraSearchScreen(
             if (filteredApps.isNotEmpty()) {
                 item(key = "apps_header") {
                     Text(
-                        text = "aplicativos",
+                        text = "Aplicativos",
                         color = accent,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Normal,
@@ -393,7 +393,7 @@ private fun TesseraSearchScreen(
             if (filteredSettings.isNotEmpty()) {
                 item(key = "settings_header") {
                     Text(
-                        text = "configurações",
+                        text = "Configurações",
                         color = accent,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Normal,

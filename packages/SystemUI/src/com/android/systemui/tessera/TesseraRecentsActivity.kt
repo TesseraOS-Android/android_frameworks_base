@@ -238,7 +238,7 @@ private fun TesseraRecentsScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "aplicativos abertos",
+                text = "Aplicativos abertos",
                 color = Color.White,
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Light,
@@ -252,7 +252,7 @@ private fun TesseraRecentsScreen(
                             .padding(horizontal = 12.dp, vertical = 6.dp)
                 ) {
                     Text(
-                        text = "fechar tudo",
+                        text = "Fechar tudo",
                         color = Color.White,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Normal,
@@ -269,7 +269,7 @@ private fun TesseraRecentsScreen(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = "nenhum aplicativo aberto",
+                    text = "Nenhum aplicativo aberto",
                     color = Color(0xFF999999),
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Light,
