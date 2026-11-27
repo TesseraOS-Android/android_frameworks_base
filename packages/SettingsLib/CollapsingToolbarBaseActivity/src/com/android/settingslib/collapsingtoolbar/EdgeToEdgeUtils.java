@@ -60,7 +60,7 @@ public class EdgeToEdgeUtils {
                             .getInsets(WindowInsetsCompat.Type.statusBars()).top;
                     // Apply the insets paddings to the view.
                     v.setPadding(insets.left, statusBarHeight, insets.right, insets.bottom);
-                    ((ViewGroup)v).setClipToPadding(false);
+                    ((ViewGroup)v).setClipToPadding(true);
                     ((ViewGroup)v).setClipChildren(false);
 
                     // Return CONSUMED if you don't want the window insets to keep being

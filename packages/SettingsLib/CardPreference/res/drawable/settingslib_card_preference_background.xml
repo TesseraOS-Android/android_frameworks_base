@@ -23,6 +23,7 @@
                 android:color="@color/settingslib_materialColorSecondaryContainer" />
             <corners
                 android:radius="@dimen/settingslib_expressive_radius_extralarge3" />
+                    <stroke android:width="2dp" android:color="#FFFFFFFF" />
         </shape>
     </item>
 </ripple>

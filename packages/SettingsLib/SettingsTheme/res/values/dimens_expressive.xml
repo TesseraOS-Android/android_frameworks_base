@@ -19,17 +19,17 @@
     <!-- Expressive design start -->
     <!-- corner radius token -->
     <dimen name="settingslib_expressive_radius_none">0dp</dimen>
-    <dimen name="settingslib_expressive_radius_full">360dp</dimen>
-    <dimen name="settingslib_expressive_radius_extrasmall1">2dp</dimen>
-    <dimen name="settingslib_expressive_radius_extrasmall2">4dp</dimen>
-    <dimen name="settingslib_expressive_radius_small">8dp</dimen>
-    <dimen name="settingslib_expressive_radius_medium">12dp</dimen>
-    <dimen name="settingslib_expressive_radius_large1">16dp</dimen>
-    <dimen name="settingslib_expressive_radius_large2">20dp</dimen>
-    <dimen name="settingslib_expressive_radius_large3">24dp</dimen>
-    <dimen name="settingslib_expressive_radius_extralarge1">28dp</dimen>
-    <dimen name="settingslib_expressive_radius_extralarge2">32dp</dimen>
-    <dimen name="settingslib_expressive_radius_extralarge3">42dp</dimen>
+    <dimen name="settingslib_expressive_radius_full">0dp</dimen>
+    <dimen name="settingslib_expressive_radius_extrasmall1">0dp</dimen>
+    <dimen name="settingslib_expressive_radius_extrasmall2">0dp</dimen>
+    <dimen name="settingslib_expressive_radius_small">0dp</dimen>
+    <dimen name="settingslib_expressive_radius_medium">0dp</dimen>
+    <dimen name="settingslib_expressive_radius_large1">0dp</dimen>
+    <dimen name="settingslib_expressive_radius_large2">0dp</dimen>
+    <dimen name="settingslib_expressive_radius_large3">0dp</dimen>
+    <dimen name="settingslib_expressive_radius_extralarge1">0dp</dimen>
+    <dimen name="settingslib_expressive_radius_extralarge2">0dp</dimen>
+    <dimen name="settingslib_expressive_radius_extralarge3">0dp</dimen>
 
     <!-- space token -->
     <dimen name="settingslib_expressive_space_none">0dp</dimen>
