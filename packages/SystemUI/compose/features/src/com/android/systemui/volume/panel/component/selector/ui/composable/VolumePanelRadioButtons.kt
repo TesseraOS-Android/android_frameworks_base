@@ -100,7 +100,7 @@ fun VolumePanelRadioButtonBar(
                     Modifier.layoutId(RadioButtonBarComponent.ButtonsBackground)
                         .background(
                             colors.indicatorBackgroundColor,
-                            RoundedCornerShape(indicatorBackgroundCornerSize),
+                            RoundedCornerShape(0.dp),
                         )
             )
             Spacer(
@@ -108,7 +108,7 @@ fun VolumePanelRadioButtonBar(
                     Modifier.layoutId(RadioButtonBarComponent.Indicator)
                         .offset { IntOffset(offsetAnimatable.value, 0) }
                         .padding(indicatorBackgroundPadding)
-                        .background(colors.indicatorColor, RoundedCornerShape(indicatorCornerSize))
+                        .background(colors.indicatorColor, RoundedCornerShape(0.dp))
             )
             Row(
                 modifier =
@@ -158,7 +158,7 @@ fun VolumePanelRadioButtonBar(
                 horizontalArrangement = Arrangement.spacedBy(spacing),
             ) {
                 for (itemIndex in items.indices) {
-                    val cornersRadius = 4.dp
+                    val cornersRadius = 0.dp
                     TextButton(
                         modifier = Modifier.weight(1f),
                         onClick = { items[itemIndex].onItemSelected() },

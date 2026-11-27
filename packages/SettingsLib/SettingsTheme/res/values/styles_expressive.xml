@@ -294,12 +294,12 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">6dp</item>
         <item name="trackThickness">6dp</item>
-        <item name="indicatorColor">@android:color/system_accent1_500</item>
         <item name="trackColor">#FF262626</item>
+        <item name="indicatorColor">@android:color/system_accent1_500</item>
         <item name="trackCornerRadius">0dp</item>
         <item name="trackInnerCornerRadius">0dp</item>
-        <item name="trackStopIndicatorPadding">0dp</item>
         <item name="trackStopIndicatorSize">0dp</item>
+        <item name="trackStopIndicatorPadding">0dp</item>
         <item name="indicatorTrackGapSize">0dp</item>
     </style>
 
