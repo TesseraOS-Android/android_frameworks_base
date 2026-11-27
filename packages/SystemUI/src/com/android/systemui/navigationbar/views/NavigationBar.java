@@ -1337,7 +1337,6 @@ public class NavigationBar extends ViewController<NavigationBarView> implements 
     }
 
     private void updateScreenPinningGestures() {
-        // Change the cancel pin gesture to home and back if recents button is invisible
         ButtonDispatcher backButton = mView.getBackButton();
         ButtonDispatcher recentsButton = mView.getRecentsButton();
         if (mScreenPinningActive) {
@@ -1347,10 +1346,9 @@ public class NavigationBar extends ViewController<NavigationBarView> implements 
                     : this::onLongPressBackHome);
             recentsButton.setOnLongClickListener(this::onLongPressBackRecents);
         } else {
-            backButton.setOnLongClickListener(this::onLongPressBackTesseraRecents);
+            backButton.setOnLongClickListener(this::onLongPressBackSwitcher);
             recentsButton.setOnLongClickListener(null);
         }
-        // Note, this needs to be set after even if we're setting the listener to null
         backButton.setLongClickable(true);
         recentsButton.setLongClickable(mScreenPinningActive);
     }
@@ -1510,15 +1508,21 @@ public class NavigationBar extends ViewController<NavigationBarView> implements 
         return false;
     }
 
+    private boolean onLongPressBackSwitcher(View v) {
+        v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
+        mCentralSurfacesOptionalLazy.get().ifPresent(CentralSurfaces::awakenDreams);
+        Intent intent = new Intent(mContext, com.android.systemui.tessera.TesseraRecentsActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        mContext.startActivityAsUser(intent, UserHandle.CURRENT);
+        return true;
+    }
+
     private void onRecentsClick(View v) {
         mNavBarButtonClickLogger.logRecentsButtonClick();
-
-        if (LatencyTracker.isEnabled(mContext)) {
-            LatencyTracker.getInstance(mContext).onActionStart(
-                    LatencyTracker.ACTION_TOGGLE_RECENTS);
-        }
         mCentralSurfacesOptionalLazy.get().ifPresent(CentralSurfaces::awakenDreams);
-        launchTesseraActivity(com.android.systemui.tessera.TesseraSearchActivity.class);
+        Intent intent = new Intent(mContext, com.android.systemui.tessera.TesseraSearchActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        mContext.startActivityAsUser(intent, UserHandle.CURRENT);
     }
 
     private boolean onLongPressBackTesseraRecents(View v) {

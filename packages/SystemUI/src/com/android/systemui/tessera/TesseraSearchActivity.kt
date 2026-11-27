@@ -1,9 +1,9 @@
 package com.android.systemui.tessera
 
+import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.Color as AndroidColor
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.net.Uri
@@ -21,15 +21,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.BasicTextField
@@ -59,97 +59,101 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.view.WindowCompat
 import com.android.systemui.theme.TesseraAccent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private data class SearchableApp(
-    val packageName: String,
-    val activityName: String,
+data class SearchAppEntry(
     val label: String,
+    val packageName: String,
+    val className: String,
     val icon: ImageBitmap?,
 )
 
-private data class SearchableSetting(
+data class SearchSettingEntry(
     val title: String,
     val keywords: String,
     val action: String,
 )
 
 class TesseraSearchActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        WindowCompat.setDecorFitsSystemWindows(window, false)
-        window.statusBarColor = AndroidColor.BLACK
-        window.navigationBarColor = AndroidColor.BLACK
+        window.statusBarColor = android.graphics.Color.BLACK
+        window.navigationBarColor = android.graphics.Color.BLACK
         setContent {
-            TesseraGlobalSearchScreen(
-                loadApps = { loadInstalledApps() },
-                onLaunchApp = { app ->
+            TesseraSearchScreen(
+                loadApps = { loadInstalledApps(this) },
+                onLaunchApp = { entry ->
                     try {
-                        val intent =
+                        val launch =
                             Intent(Intent.ACTION_MAIN).apply {
                                 addCategory(Intent.CATEGORY_LAUNCHER)
-                                setClassName(app.packageName, app.activityName)
+                                setClassName(entry.packageName, entry.className)
                                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             }
-                        startActivity(intent)
-                        finish()
-                        overridePendingTransition(0, 0)
+                        startActivity(launch)
                     } catch (_: Throwable) {
                     }
+                    finish()
+                    overridePendingTransition(0, 0)
                 },
                 onLaunchSetting = { action ->
                     try {
                         val intent =
                             Intent(action).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
                         startActivity(intent)
-                        finish()
-                        overridePendingTransition(0, 0)
                     } catch (_: Throwable) {
-                    }
-                },
-                onSearchWeb = { query ->
-                    val trimmed = query.trim()
-                    if (trimmed.isNotEmpty()) {
                         try {
-                            val webIntent =
-                                Intent(
-                                    Intent.ACTION_VIEW,
-                                    Uri.parse(
-                                        "https://www.google.com/search?q=" + Uri.encode(trimmed)
-                                    ),
-                                )
-                                    .apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
-                            startActivity(webIntent)
-                            finish()
-                            overridePendingTransition(0, 0)
+                            startActivity(
+                                Intent(Settings.ACTION_SETTINGS).apply {
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                            )
                         } catch (_: Throwable) {
                         }
                     }
+                    finish()
+                    overridePendingTransition(0, 0)
+                },
+                onSearchWeb = { query ->
+                    try {
+                        val url = "https://www.google.com/search?q=" + Uri.encode(query)
+                        val intent =
+                            Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            }
+                        startActivity(intent)
+                    } catch (_: Throwable) {
+                    }
+                    finish()
+                    overridePendingTransition(0, 0)
                 },
             )
         }
     }
 
-    private fun loadInstalledApps(): List<SearchableApp> {
-        val pm = packageManager
-        val mainIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-        val resolved = pm.queryIntentActivities(mainIntent, 0)
+    private fun loadInstalledApps(context: Context): List<SearchAppEntry> {
+        val pm = context.packageManager
+        val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val resolved = pm.queryIntentActivities(intent, 0)
         return resolved
-            .mapNotNull { ri ->
-                val pkg = ri.activityInfo?.packageName ?: return@mapNotNull null
-                val cls = ri.activityInfo?.name ?: return@mapNotNull null
-                if (pkg == "com.tesseraos.home") return@mapNotNull null
-                val label = ri.loadLabel(pm)?.toString() ?: pkg
+            .filter { it.activityInfo.packageName != "com.tesseraos.home" }
+            .map { ri ->
+                val label = ri.loadLabel(pm).toString()
                 val icon =
                     try {
-                        drawableToBitmap(ri.loadIcon(pm), 72)?.asImageBitmap()
+                        drawableToBitmap(ri.loadIcon(pm), 96)?.asImageBitmap()
                     } catch (_: Throwable) {
                         null
                     }
-                SearchableApp(pkg, cls, label, icon)
+                SearchAppEntry(
+                    label = label,
+                    packageName = ri.activityInfo.packageName,
+                    className = ri.activityInfo.name,
+                    icon = icon,
+                )
             }
             .sortedBy { it.label.lowercase() }
     }
@@ -158,104 +162,115 @@ class TesseraSearchActivity : ComponentActivity() {
         if (drawable is BitmapDrawable && drawable.bitmap != null) {
             return drawable.bitmap
         }
-        val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        drawable.setBounds(0, 0, sizePx, sizePx)
+        val bmp = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        drawable.setBounds(0, 0, canvas.width, canvas.height)
         drawable.draw(canvas)
-        return bitmap
+        return bmp
     }
 }
 
-private val METRO_SETTINGS_ENTRIES =
+private val BUILTIN_SETTINGS =
     listOf(
-        SearchableSetting("Wi-Fi", "wifi rede internet sem fio wireless", Settings.ACTION_WIFI_SETTINGS),
-        SearchableSetting("Bluetooth", "bluetooth parear fone audio", Settings.ACTION_BLUETOOTH_SETTINGS),
-        SearchableSetting("Tela e brilho", "tela display brilho fonte tema escuro 120hz", Settings.ACTION_DISPLAY_SETTINGS),
-        SearchableSetting("Som e volume", "som audio volume toque vibracao alarme", Settings.ACTION_SOUND_SETTINGS),
-        SearchableSetting("Bateria", "bateria carga energia economia", Intent.ACTION_POWER_USAGE_SUMMARY),
-        SearchableSetting("Armazenamento", "armazenamento espaco memoria arquivos", Settings.ACTION_INTERNAL_STORAGE_SETTINGS),
-        SearchableSetting("Aplicativos", "apps aplicativos gerenciar desinstalar", Settings.ACTION_APPLICATION_SETTINGS),
-        SearchableSetting("Rede mÃ³vel e dados", "rede movel 5g 4g dados sim chip", Settings.ACTION_NETWORK_OPERATOR_SETTINGS),
-        SearchableSetting("NotificaÃ§Ãµes", "notificacoes alertas silencioso", Settings.ACTION_ALL_APPS_NOTIFICATION_SETTINGS),
-        SearchableSetting("SeguranÃ§a e bloqueio", "seguranca senha pin digital bloqueio", Settings.ACTION_SECURITY_SETTINGS),
-        SearchableSetting("LocalizaÃ§Ã£o", "gps localizacao mapa", Settings.ACTION_LOCATION_SOURCE_SETTINGS),
-        SearchableSetting("Data e hora", "data hora relogio fuso", Settings.ACTION_DATE_SETTINGS),
-        SearchableSetting("Idioma e teclado", "idioma teclado lingua portugues", Settings.ACTION_LOCALE_SETTINGS),
-        SearchableSetting("Acessibilidade", "acessibilidade fonte contraste", Settings.ACTION_ACCESSIBILITY_SETTINGS),
-        SearchableSetting("Sobre o dispositivo", "sobre telefone versao tesseraos modelo sistema", Settings.ACTION_DEVICE_INFO_SETTINGS),
-        SearchableSetting("ConfiguraÃ§Ãµes", "configuracoes sistema ajustes", Settings.ACTION_SETTINGS),
+        SearchSettingEntry("Wi-Fi", "wifi internet rede sem fio", Settings.ACTION_WIFI_SETTINGS),
+        SearchSettingEntry("Bluetooth", "bluetooth fone parear", Settings.ACTION_BLUETOOTH_SETTINGS),
+        SearchSettingEntry("Tela e brilho", "tela brilho fonte tema", Settings.ACTION_DISPLAY_SETTINGS),
+        SearchSettingEntry("Som e volume", "som volume toque audio vibracao", Settings.ACTION_SOUND_SETTINGS),
+        SearchSettingEntry("Bateria", "bateria energia carga economia", Intent.ACTION_POWER_USAGE_SUMMARY),
+        SearchSettingEntry("Armazenamento", "armazenamento espaco memoria arquivos", Settings.ACTION_INTERNAL_STORAGE_SETTINGS),
+        SearchSettingEntry("Aplicativos", "apps aplicativos gerenciar", Settings.ACTION_APPLICATION_SETTINGS),
+        SearchSettingEntry("Rede móvel e dados", "dados moveis 5g 4g sim chip", Settings.ACTION_DATA_ROAMING_SETTINGS),
+        SearchSettingEntry("Segurança", "seguranca bloqueio senha pin biometria", Settings.ACTION_SECURITY_SETTINGS),
+        SearchSettingEntry("Localização", "localizacao gps mapa", Settings.ACTION_LOCATION_SOURCE_SETTINGS),
+        SearchSettingEntry("Data e hora", "data hora relogio fuso", Settings.ACTION_DATE_SETTINGS),
+        SearchSettingEntry("Idioma e entrada", "idioma teclado lingua", Settings.ACTION_LOCALE_SETTINGS),
+        SearchSettingEntry("Acessibilidade", "acessibilidade fonte contraste", Settings.ACTION_ACCESSIBILITY_SETTINGS),
+        SearchSettingEntry("Sobre o dispositivo", "sobre dispositivo versao tesseraos sistema", Settings.ACTION_DEVICE_INFO_SETTINGS),
     )
 
 @Composable
-private fun TesseraGlobalSearchScreen(
-    loadApps: () -> List<SearchableApp>,
-    onLaunchApp: (SearchableApp) -> Unit,
+private fun TesseraSearchScreen(
+    loadApps: () -> List<SearchAppEntry>,
+    onLaunchApp: (SearchAppEntry) -> Unit,
     onLaunchSetting: (String) -> Unit,
     onSearchWeb: (String) -> Unit,
 ) {
     val accent = TesseraAccent.color()
     var query by remember { mutableStateOf("") }
-    var apps by remember { mutableStateOf<List<SearchableApp>>(emptyList()) }
+    var allApps by remember { mutableStateOf<List<SearchAppEntry>>(emptyList()) }
     val focusRequester = remember { FocusRequester() }
 
     LaunchedEffect(Unit) {
-        focusRequester.requestFocus()
-        apps = withContext(Dispatchers.IO) { loadApps() }
+        allApps = withContext(Dispatchers.IO) { loadApps() }
     }
 
-    val normalized = query.trim().lowercase()
+    LaunchedEffect(Unit) {
+        try {
+            focusRequester.requestFocus()
+        } catch (_: Throwable) {
+        }
+    }
+
+    val trimmed = query.trim()
     val filteredApps =
-        remember(apps, normalized) {
-            if (normalized.isEmpty()) {
-                apps.take(8)
-            } else {
-                apps.filter { it.label.lowercase().contains(normalized) }.take(12)
-            }
+        remember(trimmed, allApps) {
+            if (trimmed.isEmpty()) allApps.take(8)
+            else allApps.filter { it.label.contains(trimmed, ignoreCase = true) }
         }
     val filteredSettings =
-        remember(normalized) {
-            if (normalized.isEmpty()) {
-                METRO_SETTINGS_ENTRIES.take(5)
-            } else {
-                METRO_SETTINGS_ENTRIES.filter {
-                    it.title.lowercase().contains(normalized) ||
-                        it.keywords.contains(normalized)
+        remember(trimmed) {
+            if (trimmed.isEmpty()) BUILTIN_SETTINGS.take(5)
+            else
+                BUILTIN_SETTINGS.filter {
+                    it.title.contains(trimmed, ignoreCase = true) ||
+                        it.keywords.contains(trimmed, ignoreCase = true)
                 }
-            }
         }
 
     Column(
         modifier =
             Modifier.fillMaxSize()
                 .background(Color.Black)
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .imePadding()
-                .padding(horizontal = 20.dp)
+                .windowInsetsPadding(WindowInsets.systemBars)
+                .padding(horizontal = 24.dp, vertical = 16.dp)
     ) {
-        Spacer(modifier = Modifier.height(14.dp))
         Text(
-            text = "pesquisa",
+            text = "pesquisar",
             color = Color.White,
             fontSize = 36.sp,
             fontWeight = FontWeight.Light,
         )
-        Spacer(modifier = Modifier.height(14.dp))
+
+        Spacer(Modifier.height(16.dp))
 
         Row(
             modifier =
                 Modifier.fillMaxWidth()
-                    .height(50.dp)
-                    .background(Color(0xFF0A0A0A))
+                    .height(48.dp)
+                    .background(Color(0xFF141414))
                     .border(2.dp, accent)
-                    .padding(horizontal = 14.dp),
+                    .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            Canvas(modifier = Modifier.size(18.dp)) {
+                val stroke = 2.dp.toPx()
+                val r = size.minDimension * 0.34f
+                val c = Offset(r + stroke, r + stroke)
+                drawCircle(color = Color.White, radius = r, center = c, style = Stroke(stroke))
+                drawLine(
+                    color = Color.White,
+                    start = Offset(c.x + r * 0.72f, c.y + r * 0.72f),
+                    end = Offset(size.width - stroke, size.height - stroke),
+                    strokeWidth = stroke,
+                    cap = StrokeCap.Square,
+                )
+            }
+            Spacer(Modifier.width(12.dp))
             Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                 if (query.isEmpty()) {
                     Text(
-                        text = "buscar apps, configuraÃ§Ãµes ou na web",
-                        color = Color(0xFF777777),
+                        text = "apps, configurações ou web",
+                        color = Color(0xFF888888),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Light,
                     )
@@ -272,102 +287,82 @@ private fun TesseraGlobalSearchScreen(
                             fontWeight = FontWeight.Normal,
                         ),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = { onSearchWeb(query) }),
+                    keyboardActions =
+                        KeyboardActions(
+                            onSearch = {
+                                if (trimmed.isNotEmpty()) onSearchWeb(trimmed)
+                            }
+                        ),
                     modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
                 )
             }
-
             if (query.isNotEmpty()) {
                 Box(
                     modifier = Modifier.size(32.dp).clickable { query = "" },
                     contentAlignment = Alignment.Center,
                 ) {
                     Canvas(modifier = Modifier.size(12.dp)) {
-                        drawLine(
-                            color = Color.White,
-                            start = Offset(0f, 0f),
-                            end = Offset(size.width, size.height),
-                            strokeWidth = 3f,
-                            cap = StrokeCap.Square,
-                        )
-                        drawLine(
-                            color = Color.White,
-                            start = Offset(size.width, 0f),
-                            end = Offset(0f, size.height),
-                            strokeWidth = 3f,
-                            cap = StrokeCap.Square,
-                        )
+                        val s = 2.dp.toPx()
+                        drawLine(Color.White, Offset(0f, 0f), Offset(size.width, size.height), s)
+                        drawLine(Color.White, Offset(size.width, 0f), Offset(0f, size.height), s)
                     }
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(Modifier.height(20.dp))
 
         LazyColumn(
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (normalized.isNotEmpty()) {
+            if (trimmed.isNotEmpty()) {
                 item(key = "web_search") {
-                    Row(
-                        modifier =
-                            Modifier.fillMaxWidth()
-                                .background(accent)
-                                .clickable { onSearchWeb(query) }
-                                .padding(horizontal = 14.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Canvas(modifier = Modifier.size(20.dp)) {
-                            val r = size.minDimension * 0.34f
-                            val cx = size.width * 0.42f
-                            val cy = size.height * 0.42f
-                            drawCircle(
+                    Column {
+                        Text(
+                            text = "web",
+                            color = accent,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Normal,
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Box(
+                            modifier =
+                                Modifier.fillMaxWidth()
+                                    .border(2.dp, Color.White)
+                                    .background(Color.Black)
+                                    .clickable { onSearchWeb(trimmed) }
+                                    .padding(horizontal = 16.dp, vertical = 14.dp)
+                        ) {
+                            Text(
+                                text = "pesquisar \"$trimmed\" na web",
                                 color = Color.White,
-                                radius = r,
-                                center = Offset(cx, cy),
-                                style = Stroke(width = 3.5f),
-                            )
-                            drawLine(
-                                color = Color.White,
-                                start = Offset(cx + r * 0.72f, cy + r * 0.72f),
-                                end = Offset(size.width * 0.92f, size.height * 0.92f),
-                                strokeWidth = 3.5f,
-                                cap = StrokeCap.Square,
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Light,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
-                        Spacer(modifier = Modifier.width(14.dp))
-                        Text(
-                            text = "pesquisar \"${query.trim()}\" na web",
-                            color = Color.White,
-                            fontSize = 17.sp,
-                            fontWeight = FontWeight.Normal,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
                     }
                 }
             }
 
             if (filteredApps.isNotEmpty()) {
-                item(key = "header_apps") {
+                item(key = "apps_header") {
                     Text(
-                        text = "APLICATIVOS",
+                        text = "aplicativos",
                         color = accent,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Normal,
+                        modifier = Modifier.padding(top = 6.dp),
                     )
                 }
-                items(
-                    items = filteredApps,
-                    key = { "app_${it.packageName}_${it.activityName}" },
-                ) { app ->
+                items(filteredApps, key = { "app:${it.packageName}/${it.className}" }) { app ->
                     Row(
                         modifier =
                             Modifier.fillMaxWidth()
                                 .clickable { onLaunchApp(app) }
-                                .padding(vertical = 6.dp),
+                                .padding(vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Box(
@@ -378,15 +373,15 @@ private fun TesseraGlobalSearchScreen(
                                 Image(
                                     bitmap = app.icon,
                                     contentDescription = app.label,
-                                    modifier = Modifier.size(34.dp),
+                                    modifier = Modifier.size(30.dp),
                                 )
                             }
                         }
-                        Spacer(modifier = Modifier.width(14.dp))
+                        Spacer(Modifier.width(14.dp))
                         Text(
                             text = app.label,
                             color = Color.White,
-                            fontSize = 20.sp,
+                            fontSize = 22.sp,
                             fontWeight = FontWeight.Light,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -396,37 +391,30 @@ private fun TesseraGlobalSearchScreen(
             }
 
             if (filteredSettings.isNotEmpty()) {
-                item(key = "header_settings") {
+                item(key = "settings_header") {
                     Text(
-                        text = "CONFIGURAÃ‡Ã•ES",
+                        text = "configurações",
                         color = accent,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Normal,
+                        modifier = Modifier.padding(top = 10.dp),
                     )
                 }
-                items(items = filteredSettings, key = { "set_${it.title}" }) { item ->
-                    Row(
+                items(filteredSettings, key = { "set:${it.title}" }) { item ->
+                    Column(
                         modifier =
                             Modifier.fillMaxWidth()
-                                .border(1.dp, Color(0xFF222222))
-                                .background(Color(0xFF0A0A0A))
                                 .clickable { onLaunchSetting(item.action) }
-                                .padding(horizontal = 14.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                                .padding(vertical = 6.dp)
                     ) {
                         Text(
                             text = item.title,
                             color = Color.White,
-                            fontSize = 18.sp,
+                            fontSize = 22.sp,
                             fontWeight = FontWeight.Light,
                         )
                     }
                 }
-            }
-
-            item(key = "bottom_spacer") {
-                Spacer(modifier = Modifier.height(16.dp))
             }
         }
     }
