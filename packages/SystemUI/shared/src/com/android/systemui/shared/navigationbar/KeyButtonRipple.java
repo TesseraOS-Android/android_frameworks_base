@@ -212,13 +212,15 @@ public class KeyButtonRipple extends Drawable {
     private void drawHardware(RecordingCanvas c) {
         if (mDrawingHardwareGlow) {
             if (mType == Type.ROUNDED_RECT) {
-                c.drawRect(mLeftProp, mTopProp, mRightProp, mBottomProp, mPaintProp);
+                CanvasProperty<Float> zero = CanvasProperty.createFloat(0f);
+                c.drawRoundRect(mLeftProp, mTopProp, mRightProp, mBottomProp, zero, zero, mPaintProp);
             } else {
                 CanvasProperty<Float> cx = CanvasProperty.createFloat(getBounds().width() / 2);
                 CanvasProperty<Float> cy = CanvasProperty.createFloat(getBounds().height() / 2);
                 int d = Math.min(getBounds().width(), getBounds().height());
                 CanvasProperty<Float> r = CanvasProperty.createFloat(1.0f * d / 2);
-                c.drawRect(CanvasProperty.createFloat(0f), CanvasProperty.createFloat(0f), CanvasProperty.createFloat(getBounds().width()), CanvasProperty.createFloat(getBounds().height()), mPaintProp);
+                CanvasProperty<Float> zero = CanvasProperty.createFloat(0f);
+                c.drawRoundRect(zero, zero, CanvasProperty.createFloat(getBounds().width()), CanvasProperty.createFloat(getBounds().height()), zero, zero, mPaintProp);
             }
         }
     }
