@@ -611,7 +611,7 @@
         <item name="android:buttonBarPositiveButtonStyle">@style/Widget.Dialog.Button</item>
         <item name="android:buttonBarNegativeButtonStyle">@style/Widget.Dialog.Button.BorderButton</item>
         <item name="android:buttonBarNeutralButtonStyle">@style/Widget.Dialog.Button.BorderButton</item>
-        <item name="android:colorBackground">@androidprv:color/materialColorSurfaceBright</item>
+        <item name="android:colorBackground">#FF000000</item>
         <item name="android:alertDialogStyle">@style/ScrollableAlertDialogStyle</item>
         <item name="android:buttonBarStyle">@style/ButtonBarStyle</item>
         <item name="android:buttonBarButtonStyle">@style/Widget.Dialog.Button.Large</item>
@@ -1419,7 +1419,7 @@
     <style name="Widget.Dialog.Button">
         <item name="android:buttonCornerRadius">0dp</item>
         <item name="android:background">@drawable/qs_dialog_btn_filled</item>
-        <item name="android:textColor">@color/qs_dialog_btn_filled_text_color</item>
+        <item name="android:textColor">#FFFFFFFF</item>
         <item name="android:textSize">14sp</item>
         <item name="android:lineHeight">20sp</item>
         <item name="android:fontFamily">@*android:string/config_bodyFontFamilyMedium</item>
@@ -1429,13 +1429,13 @@
 
     <style name="Widget.Dialog.Button.BorderButton">
         <item name="android:background">@drawable/qs_dialog_btn_outline</item>
-        <item name="android:textColor">@color/qs_dialog_btn_outline_text</item>
+        <item name="android:textColor">#FFFFFFFF</item>
     </style>
 
     <style name="Widget.Dialog.Button.Large">
         <item name="android:background">@drawable/qs_dialog_btn_filled_large</item>
         <item name="android:minHeight">56dp</item>
-        <item name="android:textColor">@color/qs_dialog_btn_filled_large_text</item>
+        <item name="android:textColor">#FFFFFFFF</item>
     </style>
 
     <style name="Widget.Dialog.Button.QuickSettings">

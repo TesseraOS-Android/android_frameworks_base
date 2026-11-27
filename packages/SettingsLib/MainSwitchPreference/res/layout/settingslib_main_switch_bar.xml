@@ -34,7 +34,7 @@
         android:ellipsize="end"
         android:textAppearance="@android:style/TextAppearance.DeviceDefault.Widget.ActionBar.Title"
         android:textSize="16sp"
-        android:textColor="?android:attr/textColorPrimaryInverse"
+        android:textColor="#FFFFFFFF"
         android:layout_marginStart="@dimen/settingslib_switchbar_subsettings_margin_start"
         android:textAlignment="viewStart"/>
 
@@ -45,6 +45,10 @@
         android:layout_gravity="center_vertical"
         android:focusable="false"
         android:clickable="false"
-        android:theme="@style/SwitchBar.Switch.Settingslib"/>
+        android:thumb="@drawable/settingslib_switch_thumb"
+        android:track="@drawable/settingslib_switch_track"
+        android:thumbTint="@null"
+        android:trackTint="@null"
+        android:switchMinWidth="58dp"/>
 </LinearLayout>
 

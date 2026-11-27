@@ -62,9 +62,13 @@
         android:id="@android:id/progress"
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:max="100"
-        android:scaleY="1"/>
+        android:layout_height="6dp"
+        android:minHeight="6dp"
+        android:maxHeight="6dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="4dp"
+        android:progressDrawable="@drawable/settingslib_metro_progress_horizontal"
+        android:max="100"/>
 
     <TextView
         android:id="@+id/bottom_summary"
