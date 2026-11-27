@@ -18,5 +18,5 @@
     android:shape="oval" >
     <size android:height="40dp" android:width="40dp" />
     <solid android:color="@*android:color/surface_effect_1" />
-    <corners android:radius="20dp" />
+    <corners android:radius="0dp" />
 </shape>

@@ -21,7 +21,7 @@
     <item android:state_focused="true">
         <inset android:inset="-5dp">
             <shape>
-                <corners android:radius="16dp"/>
+                <corners android:radius="0dp"/>
                 <stroke android:width="3dp" android:color="@androidprv:color/materialColorSecondaryFixed"/>
             </shape>
         </inset>
