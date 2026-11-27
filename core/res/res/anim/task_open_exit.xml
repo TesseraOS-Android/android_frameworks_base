@@ -17,17 +17,27 @@
 -->
 
 <set xmlns:android="http://schemas.android.com/apk/res/android"
-     android:shareInterpolator="false"
-     android:hasRoundedCorners="true">
-
-    <translate
-        android:fromXDelta="0"
-        android:toXDelta="-105%"
+    android:shareInterpolator="false"
+    android:hasRoundedCorners="false"
+    android:backgroundColor="#FF000000">
+    <alpha
+        android:fromAlpha="1.0"
+        android:toAlpha="0.0"
         android:fillEnabled="true"
         android:fillBefore="true"
         android:fillAfter="true"
-        android:interpolator="@interpolator/fast_out_extra_slow_in"
-        android:startOffset="0"
-        android:duration="500"/>
-
+        android:interpolator="@interpolator/accelerate_quad"
+        android:duration="150" />
+    <scale
+        android:fromXScale="1.0"
+        android:toXScale="0.92"
+        android:fromYScale="1.0"
+        android:toYScale="0.92"
+        android:pivotX="50%p"
+        android:pivotY="50%p"
+        android:fillEnabled="true"
+        android:fillBefore="true"
+        android:fillAfter="true"
+        android:interpolator="@interpolator/accelerate_quad"
+        android:duration="150" />
 </set>

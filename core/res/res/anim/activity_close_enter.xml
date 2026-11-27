@@ -18,38 +18,28 @@
 -->
 
 <set xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shareInterpolator="false">
-
+    android:shareInterpolator="false"
+    android:hasRoundedCorners="false"
+    android:backgroundColor="#FF000000">
     <alpha
-        android:fromAlpha="1.0"
+        android:fromAlpha="0.0"
         android:toAlpha="1.0"
         android:fillEnabled="true"
         android:fillBefore="true"
         android:fillAfter="true"
-        android:interpolator="@interpolator/linear"
-        android:startOffset="0"
-        android:duration="450" />
-
-    <translate
-        android:fromXDelta="-96dp"
-        android:toXDelta="0"
+        android:interpolator="@interpolator/decelerate_quad"
+        android:startOffset="30"
+        android:duration="170" />
+    <scale
+        android:fromXScale="0.93"
+        android:toXScale="1.0"
+        android:fromYScale="0.93"
+        android:toYScale="1.0"
+        android:pivotX="50%p"
+        android:pivotY="50%p"
         android:fillEnabled="true"
         android:fillBefore="true"
         android:fillAfter="true"
-        android:interpolator="@interpolator/fast_out_extra_slow_in"
-        android:startOffset="0"
-        android:duration="450" />
-
-    <extend
-        android:fromExtendLeft="0"
-        android:fromExtendTop="0"
-        android:fromExtendRight="96dp"
-        android:fromExtendBottom="0"
-        android:toExtendLeft="0"
-        android:toExtendTop="0"
-        android:toExtendRight="96dp"
-        android:toExtendBottom="0"
-        android:interpolator="@interpolator/fast_out_extra_slow_in"
-        android:startOffset="0"
-        android:duration="450" />
+        android:interpolator="@interpolator/decelerate_quint"
+        android:duration="210" />
 </set>

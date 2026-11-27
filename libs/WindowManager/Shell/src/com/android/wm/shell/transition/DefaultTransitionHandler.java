@@ -571,13 +571,7 @@ public class DefaultTransitionHandler implements Transitions.TransitionHandler {
                     }
                 }
 
-                final float cornerRadius;
-                if (a.hasRoundedCorners()) {
-                    cornerRadius = displayContext == null ? 0
-                            : ScreenDecorationsUtils.getWindowCornerRadius(displayContext);
-                } else {
-                    cornerRadius = 0;
-                }
+                final float cornerRadius = 0;
 
                 if (allowBackground) {
                     backgroundColorForTransition = getTransitionBackgroundColorIfSet(change, a,

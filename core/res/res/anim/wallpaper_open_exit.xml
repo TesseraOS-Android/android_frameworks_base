@@ -18,10 +18,28 @@
 -->
 
 <set xmlns:android="http://schemas.android.com/apk/res/android"
-        android:shareInterpolator="false" android:zAdjustment="top">
-
-    <translate android:fromYDelta="0" android:toYDelta="110%"
-            android:fillEnabled="true" android:fillBefore="true" android:fillAfter="true"
-            android:interpolator="@interpolator/fast_out_linear_in"
-            android:duration="225"/>
+    android:shareInterpolator="false"
+    android:zAdjustment="top"
+    android:hasRoundedCorners="false"
+    android:backgroundColor="#FF000000">
+    <alpha
+        android:fromAlpha="1.0"
+        android:toAlpha="0.0"
+        android:fillEnabled="true"
+        android:fillBefore="true"
+        android:fillAfter="true"
+        android:interpolator="@interpolator/accelerate_quad"
+        android:duration="160" />
+    <scale
+        android:fromXScale="1.0"
+        android:toXScale="0.88"
+        android:fromYScale="1.0"
+        android:toYScale="0.88"
+        android:pivotX="50%p"
+        android:pivotY="50%p"
+        android:fillEnabled="true"
+        android:fillBefore="true"
+        android:fillAfter="true"
+        android:interpolator="@interpolator/accelerate_quint"
+        android:duration="180" />
 </set>
