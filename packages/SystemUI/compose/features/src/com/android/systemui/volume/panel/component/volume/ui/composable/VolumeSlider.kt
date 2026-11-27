@@ -22,31 +22,14 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
-import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -57,6 +40,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon as MaterialIcon
@@ -74,6 +58,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -85,9 +74,11 @@ import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.android.compose.PlatformSlider
 import com.android.compose.PlatformSliderColors
 import com.android.systemui.Flags
@@ -98,6 +89,7 @@ import com.android.systemui.haptics.slider.SliderHapticFeedbackFilter
 import com.android.systemui.haptics.slider.compose.ui.SliderHapticsViewModel
 import com.android.systemui.lifecycle.rememberViewModel
 import com.android.systemui.res.R
+import com.android.systemui.theme.TesseraAccent
 import com.android.systemui.volume.dialog.sliders.ui.compose.SliderTrack
 import com.android.systemui.volume.haptics.ui.VolumeHapticsConfigsProvider
 import com.android.systemui.volume.panel.component.volume.slider.ui.viewmodel.SliderState
@@ -107,11 +99,44 @@ import com.android.systemui.volume.ui.compose.slider.Slider
 import com.android.systemui.volume.ui.compose.slider.SliderIcon
 import com.google.common.annotations.VisibleForTesting
 import kotlin.math.round
+import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 
-@OptIn(ExperimentalMaterial3    val accent = com.android.systemui.theme.TesseraAccent.color()
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun VolumeSlider(
+    state: SliderState,
+    onValueChange: (newValue: Float) -> Unit,
+    onIconTapped: () -> Unit,
+    sliderColors: PlatformSliderColors,
+    modifier: Modifier = Modifier,
+    hapticsViewModelFactory: SliderHapticsViewModel.Factory?,
+    onValueChangeFinished: (() -> Unit)? = null,
+    button: (@Composable RowScope.() -> Unit)? = null,
+    showLabel: Boolean = true,
+    dimensions: VolumeSliderDimensions = VolumeSliderDimensions.Defaults,
+) {
+    if (!Flags.volumeRedesign()) {
+        LegacyVolumeSlider(
+            state = state,
+            onValueChange = onValueChange,
+            onIconTapped = onIconTapped,
+            sliderColors = sliderColors,
+            onValueChangeFinished = onValueChangeFinished,
+            modifier = modifier,
+            hapticsViewModelFactory = hapticsViewModelFactory,
+        )
+        return
+    }
+
+    if (state is SliderState.Empty) {
+        Spacer(modifier = modifier.fillMaxWidth().height(56.dp))
+        return
+    }
+
+    val accent = TesseraAccent.color()
     val minVal = state.valueRange.start
     val maxVal = state.valueRange.endInclusive
     val span = (maxVal - minVal).coerceAtLeast(1f)
@@ -154,26 +179,26 @@ import kotlinx.coroutines.flow.map
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(28.dp)
-                    .onSizeChanged { trackWidthPx = it.width.toFloat().coerceAtLeast(1f) }
-                    .pointerInput(minVal, maxVal, state.isEnabled) {
-                        detectTapGestures { offset ->
-                            updateFromX(offset.x)
-                            onValueChangeFinished?.invoke()
+                modifier =
+                    Modifier.weight(1f)
+                        .height(28.dp)
+                        .onSizeChanged { trackWidthPx = it.width.toFloat().coerceAtLeast(1f) }
+                        .pointerInput(minVal, maxVal, state.isEnabled) {
+                            detectTapGestures { offset ->
+                                updateFromX(offset.x)
+                                onValueChangeFinished?.invoke()
+                            }
                         }
-                    }
-                    .pointerInput(minVal, maxVal, state.isEnabled) {
-                        detectHorizontalDragGestures(
-                            onDragStart = { offset -> updateFromX(offset.x) },
-                            onDragEnd = { onValueChangeFinished?.invoke() },
-                            onHorizontalDrag = { change, _ ->
-                                change.consume()
-                                updateFromX(change.position.x)
-                            },
-                        )
-                    },
+                        .pointerInput(minVal, maxVal, state.isEnabled) {
+                            detectHorizontalDragGestures(
+                                onDragStart = { offset -> updateFromX(offset.x) },
+                                onDragEnd = { onValueChangeFinished?.invoke() },
+                                onHorizontalDrag = { change, _ ->
+                                    change.consume()
+                                    updateFromX(change.position.x)
+                                },
+                            )
+                        },
                 contentAlignment = Alignment.CenterStart,
             ) {
                 Canvas(modifier = Modifier.fillMaxWidth().height(16.dp)) {
@@ -191,7 +216,8 @@ import kotlinx.coroutines.flow.map
                         size = Size(fillW, barH),
                     )
                     val thumbW = 4.dp.toPx()
-                    val thumbX = (fillW - thumbW / 2f).coerceIn(0f, (size.width - thumbW).coerceAtLeast(0f))
+                    val thumbX =
+                        (fillW - thumbW / 2f).coerceIn(0f, (size.width - thumbW).coerceAtLeast(0f))
                     drawRect(
                         color = Color.White,
                         topLeft = Offset(thumbX, 0f),
@@ -201,9 +227,9 @@ import kotlinx.coroutines.flow.map
             }
             state.icon?.let { icon ->
                 Box(
-                    modifier = Modifier
-                        .size(32.dp)
-                        .clickable(enabled = state.isEnabled) { onIconTapped() },
+                    modifier =
+                        Modifier.size(32.dp)
+                            .clickable(enabled = state.isEnabled) { onIconTapped() },
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -214,28 +240,6 @@ import kotlinx.coroutines.flow.map
                 }
             }
             button?.invoke(this)
-        }
-    }
-}
- 12.dp)
-                            .testTag(VolumeSlidersMotionTestKeys.DISABLED_MESSAGE_TAG),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    MaterialIcon(
-                        painter = painterResource(R.drawable.ic_error_outline),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Text(
-                        text = disabledMessage,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        style = MaterialTheme.typography.labelSmall,
-                        modifier = Modifier.basicMarquee().clearAndSetSemantics {},
-                    )
-                }
-            }
         }
     }
 }

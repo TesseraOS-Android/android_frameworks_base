@@ -102,7 +102,7 @@ class MediaOutputComponent @Inject constructor(private val viewModel: MediaOutpu
                 if (enabled) {
                     Color(0xFF0D0D0D)
                 } else {
-                    Color(0xFF0D0D0D)ContainerHighest
+                    Color(0xFF0D0D0D)
                 },
             shape = RoundedCornerShape(0.dp),
             useModifierBasedImplementation = true,
