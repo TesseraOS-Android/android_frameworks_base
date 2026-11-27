@@ -647,21 +647,10 @@ private fun numberButtonColors(): TextButtonColors {
 @Composable
 @ReadOnlyComposable
 private fun buttonColorsForModel(footerAction: FooterActionsButtonViewModel): ButtonColors {
-    return if (notificationShadeBlur()) {
-        when (footerAction) {
-            is FooterActionsButtonViewModel.PowerActionViewModel ->
-                FooterActionsDefaults.activeButtonColors()
-            is FooterActionsButtonViewModel.SettingsActionViewModel ->
-                FooterActionsDefaults.inactiveButtonColors()
-            is FooterActionsButtonViewModel.UserSwitcherViewModel ->
-                FooterActionsDefaults.userSwitcherButtonColors()
-        }
-    } else {
-        ButtonColors(
-            icon = footerAction.iconTintFallback?.let { Color(it) } ?: Color.Unspecified,
-            background = colorAttr(footerAction.backgroundColorFallback),
-        )
-    }
+    return ButtonColors(
+        icon = Color.White,
+        background = Color(0xFF1F1F1F),
+    )
 }
 
 private data class ButtonColors(val icon: Color, val background: Color)

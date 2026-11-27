@@ -225,7 +225,7 @@ public class ThemeOverlayApplier implements Dumpable {
                     .filter(o -> overlayCategoriesToDisable.contains(o.category))
                     .filter(o -> !categoryToPackage.containsValue(
                             new OverlayIdentifier(o.packageName)))
-                    .filter(o -> o.isEnabled())
+                    .filter(o -> o.isEnabled() && o.isMutable())
                     .map(o -> new Pair<>(o.category, o.packageName))
                     .collect(Collectors.toList());
 
@@ -288,6 +288,9 @@ public class ThemeOverlayApplier implements Dumpable {
         if (overlayInfo == null && !pendingCreation) {
             Log.i(TAG, "Won't enable " + identifier + ", it doesn't exist for user"
                     + currentUser);
+            return;
+        }
+        if (overlayInfo != null && !overlayInfo.isMutable()) {
             return;
         }
 

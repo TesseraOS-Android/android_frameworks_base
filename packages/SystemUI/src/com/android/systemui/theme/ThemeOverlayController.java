@@ -756,20 +756,36 @@ public class ThemeOverlayController implements CoreStartable, Dumpable {
         int black = 0xFF000000;
         int white = 0xFFFFFFFF;
         String[] accentTokens = {
+            "android:color/system_accent1_50",
             "android:color/system_accent1_100",
             "android:color/system_accent1_200",
             "android:color/system_accent1_300",
             "android:color/system_accent1_400",
             "android:color/system_accent1_500",
             "android:color/system_accent1_600",
+            "android:color/system_accent2_100",
+            "android:color/system_accent2_200",
+            "android:color/system_accent2_300",
+            "android:color/system_accent2_400",
+            "android:color/system_accent2_500",
+            "android:color/system_accent2_600",
+            "android:color/system_accent3_100",
+            "android:color/system_accent3_200",
+            "android:color/system_accent3_300",
+            "android:color/system_accent3_400",
+            "android:color/system_accent3_500",
+            "android:color/system_accent3_600",
         };
         for (String token : accentTokens) {
             mAccentOverlay.setResourceValue(token, TYPE_INT_COLOR_ARGB8, accent, null);
         }
         String[] neutralBlack = {
+            "android:color/system_neutral1_700",
             "android:color/system_neutral1_800",
             "android:color/system_neutral1_900",
             "android:color/system_neutral1_1000",
+            "android:color/system_neutral2_700",
+            "android:color/system_neutral2_800",
             "android:color/system_neutral2_900",
             "android:color/system_neutral2_1000",
         };
@@ -782,9 +798,15 @@ public class ThemeOverlayController implements CoreStartable, Dumpable {
             "android:color/system_primary_fixed",
             "android:color/system_primary_fixed_dim",
             "android:color/system_secondary_dark",
+            "android:color/system_secondary_fixed",
+            "android:color/system_secondary_fixed_dim",
             "android:color/system_tertiary_dark",
+            "android:color/system_tertiary_container_dark",
+            "android:color/system_tertiary_fixed",
+            "android:color/system_tertiary_fixed_dim",
             "android:color/system_accent_primary_dark",
             "android:color/system_primary_light",
+            "android:color/system_primary_container_light",
         };
         for (String token : dynAccent) {
             mDynamicOverlay.setResourceValue(token, TYPE_INT_COLOR_ARGB8, accent, null);
@@ -796,6 +818,11 @@ public class ThemeOverlayController implements CoreStartable, Dumpable {
             "android:color/system_on_primary_fixed_variant",
             "android:color/system_on_secondary_dark",
             "android:color/system_on_secondary_container_dark",
+            "android:color/system_on_secondary_fixed",
+            "android:color/system_on_secondary_fixed_variant",
+            "android:color/system_on_tertiary_dark",
+            "android:color/system_on_tertiary_container_dark",
+            "android:color/system_on_tertiary_fixed",
             "android:color/system_on_surface_dark",
             "android:color/system_on_background_dark",
         };
@@ -815,11 +842,15 @@ public class ThemeOverlayController implements CoreStartable, Dumpable {
             mDynamicOverlay.setResourceValue(token, TYPE_INT_COLOR_ARGB8, black, null);
         }
         mDynamicOverlay.setResourceValue("android:color/system_surface_container_high_dark",
-                TYPE_INT_COLOR_ARGB8, 0xFF0D0D0D, null);
+                TYPE_INT_COLOR_ARGB8, 0xFF0A0A0A, null);
         mDynamicOverlay.setResourceValue("android:color/system_surface_container_highest_dark",
                 TYPE_INT_COLOR_ARGB8, 0xFF1A1A1A, null);
         mDynamicOverlay.setResourceValue("android:color/system_secondary_container_dark",
                 TYPE_INT_COLOR_ARGB8, 0xFF1A1A1A, null);
+        mDynamicOverlay.setResourceValue("android:color/system_outline_dark",
+                TYPE_INT_COLOR_ARGB8, 0xFF555555, null);
+        mDynamicOverlay.setResourceValue("android:color/system_outline_variant_dark",
+                TYPE_INT_COLOR_ARGB8, 0xFF262626, null);
         mDynamicOverlay.setResourceValue("android:color/system_on_surface_variant_dark",
                 TYPE_INT_COLOR_ARGB8, 0xFFAAAAAA, null);
     }
