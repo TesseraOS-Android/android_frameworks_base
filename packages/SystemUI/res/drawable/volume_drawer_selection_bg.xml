@@ -21,6 +21,6 @@
         <size
             android:width="@dimen/volume_dialog_ringer_drawer_button_size"
             android:height="@dimen/volume_dialog_ringer_drawer_button_size" />
-        <solid android:color="#FF0050EF" />
+        <solid android:color="@android:color/system_accent1_500" />
     </shape>
 </inset>

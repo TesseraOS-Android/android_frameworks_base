@@ -22,7 +22,7 @@
         android:height="10dp">
         <shape>
             <size android:height="10dp" />
-            <solid android:color="#FF0050EF" />
+            <solid android:color="@android:color/system_accent1_500" />
             <corners android:radius="0dp"/>
         </shape>
     </item>

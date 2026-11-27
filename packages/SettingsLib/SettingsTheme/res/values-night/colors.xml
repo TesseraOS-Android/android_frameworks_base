@@ -16,9 +16,9 @@
 -->
 
 <resources>
-    <color name="settingslib_materialColorPrimary">#FF0050EF</color>
+    <color name="settingslib_materialColorPrimary">@android:color/system_accent1_500</color>
     <color name="settingslib_materialColorOnPrimary">#FFFFFFFF</color>
-    <color name="settingslib_materialColorPrimaryContainer">#FF0050EF</color>
+    <color name="settingslib_materialColorPrimaryContainer">@android:color/system_accent1_500</color>
     <color name="settingslib_materialColorOnPrimaryContainer">#A1F1E2</color>
     <color name="settingslib_materialColorPrimaryInverse">#A1F1E2</color>
     <color name="settingslib_materialColorSecondary">#B1CCC6</color>

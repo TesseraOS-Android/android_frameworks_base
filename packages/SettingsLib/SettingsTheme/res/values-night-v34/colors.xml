@@ -17,7 +17,7 @@
 
 <resources>
     <!-- Material next state on color-->
-    <color name="settingslib_state_on_color">#FF0050EF</color>
+    <color name="settingslib_state_on_color">@android:color/system_accent1_500</color>
 
     <!-- Material next state off color-->
     <color name="settingslib_state_off_color">@android:color/system_accent1_700</color>
@@ -43,9 +43,9 @@
     <!--Deprecated. After sdk 35 don't use it. using materialColorOnSurfaceVariant-->
     <color name="settingslib_text_color_secondary_device_default">@android:color/system_on_surface_variant_dark</color>
 
-    <color name="settingslib_materialColorPrimary">#FF0050EF</color>
+    <color name="settingslib_materialColorPrimary">@android:color/system_accent1_500</color>
     <color name="settingslib_materialColorOnPrimary">#FFFFFFFF</color>
-    <color name="settingslib_materialColorPrimaryContainer">#FF0050EF</color>
+    <color name="settingslib_materialColorPrimaryContainer">@android:color/system_accent1_500</color>
     <color name="settingslib_materialColorOnPrimaryContainer">#FFFFFFFF</color>
     <color name="settingslib_materialColorPrimaryInverse">@android:color/system_primary_light</color>
     <color name="settingslib_materialColorSecondary">@android:color/system_secondary_dark</color>

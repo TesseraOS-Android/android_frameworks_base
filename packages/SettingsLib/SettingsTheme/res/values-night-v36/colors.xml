@@ -17,7 +17,7 @@
 
 <resources>
     <!-- Material next state on color-->
-    <color name="settingslib_state_on_color">#FF0050EF</color>
+    <color name="settingslib_state_on_color">@android:color/system_accent1_500</color>
 
     <!-- Material next state off color-->
     <color name="settingslib_state_off_color">@color/settingslib_materialColorPrimaryContainer</color>
@@ -38,12 +38,12 @@
     <color name="settingslib_track_off_color">@color/settingslib_materialColorSurfaceContainerHighest</color>
 
     <!-- Dialog text button color. -->
-    <color name="settingslib_dialog_accent">#FF0050EF</color>
+    <color name="settingslib_dialog_accent">@android:color/system_accent1_500</color>
 
     <!-- Dialog background color. -->
     <color name="settingslib_dialog_background">#FF000000</color>
 
     <color name="settingslib_colorSurfaceHeader">#FF000000</color>
 
-    <color name="settingslib_text_color_preference_category_title">#FF1BA1E2</color>
+    <color name="settingslib_text_color_preference_category_title">@android:color/system_accent1_500</color>
 </resources>

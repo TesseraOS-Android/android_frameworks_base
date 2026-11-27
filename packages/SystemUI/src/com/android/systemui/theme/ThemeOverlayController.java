@@ -527,6 +527,21 @@ public class ThemeOverlayController implements CoreStartable, Dumpable {
         }
 
         mSecureSettings.registerContentObserverForUserSync(
+                Settings.Secure.getUriFor("tessera_accent_color"),
+                false,
+                new ContentObserver(mBgHandler) {
+                    @Override
+                    public void onChange(boolean selfChange, Collection<Uri> collection, int flags,
+                            int userId) {
+                        if (mUserTracker.getUserId() != userId) {
+                            return;
+                        }
+                        reevaluateSystemTheme(true);
+                    }
+                },
+                UserHandle.USER_ALL);
+
+        mSecureSettings.registerContentObserverForUserSync(
                 LineageSettings.Secure.getUriFor(LineageSettings.Secure.BERRY_BLACK_THEME),
                 false,
                 new ContentObserver(mBgHandler) {
@@ -727,6 +742,86 @@ public class ThemeOverlayController implements CoreStartable, Dumpable {
         assignColorsToOverlay(mDynamicOverlay, DynamicColors.getFixedColorsMapped(), true);
         // Custom Colors
         assignColorsToOverlay(mDynamicOverlay, DynamicColors.getCustomColorsMapped(), false);
+        applyTesseraAccentToOverlays(color);
+    }
+
+    private int resolveTesseraAccent(int fallbackColor) {
+        int fallback = fallbackColor != Color.TRANSPARENT ? (fallbackColor | 0xFF000000) : 0xFF0050EF;
+        return mSecureSettings.getIntForUser("tessera_accent_color", fallback,
+                mUserTracker.getUserId()) | 0xFF000000;
+    }
+
+    private void applyTesseraAccentToOverlays(int fallbackColor) {
+        int accent = resolveTesseraAccent(fallbackColor);
+        int black = 0xFF000000;
+        int white = 0xFFFFFFFF;
+        String[] accentTokens = {
+            "android:color/system_accent1_100",
+            "android:color/system_accent1_200",
+            "android:color/system_accent1_300",
+            "android:color/system_accent1_400",
+            "android:color/system_accent1_500",
+            "android:color/system_accent1_600",
+        };
+        for (String token : accentTokens) {
+            mAccentOverlay.setResourceValue(token, TYPE_INT_COLOR_ARGB8, accent, null);
+        }
+        String[] neutralBlack = {
+            "android:color/system_neutral1_800",
+            "android:color/system_neutral1_900",
+            "android:color/system_neutral1_1000",
+            "android:color/system_neutral2_900",
+            "android:color/system_neutral2_1000",
+        };
+        for (String token : neutralBlack) {
+            mNeutralOverlay.setResourceValue(token, TYPE_INT_COLOR_ARGB8, black, null);
+        }
+        String[] dynAccent = {
+            "android:color/system_primary_dark",
+            "android:color/system_primary_container_dark",
+            "android:color/system_primary_fixed",
+            "android:color/system_primary_fixed_dim",
+            "android:color/system_secondary_dark",
+            "android:color/system_tertiary_dark",
+            "android:color/system_accent_primary_dark",
+            "android:color/system_primary_light",
+        };
+        for (String token : dynAccent) {
+            mDynamicOverlay.setResourceValue(token, TYPE_INT_COLOR_ARGB8, accent, null);
+        }
+        String[] dynWhite = {
+            "android:color/system_on_primary_dark",
+            "android:color/system_on_primary_container_dark",
+            "android:color/system_on_primary_fixed",
+            "android:color/system_on_primary_fixed_variant",
+            "android:color/system_on_secondary_dark",
+            "android:color/system_on_secondary_container_dark",
+            "android:color/system_on_surface_dark",
+            "android:color/system_on_background_dark",
+        };
+        for (String token : dynWhite) {
+            mDynamicOverlay.setResourceValue(token, TYPE_INT_COLOR_ARGB8, white, null);
+        }
+        String[] dynBlack = {
+            "android:color/system_surface_dark",
+            "android:color/system_background_dark",
+            "android:color/system_surface_dim_dark",
+            "android:color/system_surface_bright_dark",
+            "android:color/system_surface_container_lowest_dark",
+            "android:color/system_surface_container_low_dark",
+            "android:color/system_surface_container_dark",
+        };
+        for (String token : dynBlack) {
+            mDynamicOverlay.setResourceValue(token, TYPE_INT_COLOR_ARGB8, black, null);
+        }
+        mDynamicOverlay.setResourceValue("android:color/system_surface_container_high_dark",
+                TYPE_INT_COLOR_ARGB8, 0xFF0D0D0D, null);
+        mDynamicOverlay.setResourceValue("android:color/system_surface_container_highest_dark",
+                TYPE_INT_COLOR_ARGB8, 0xFF1A1A1A, null);
+        mDynamicOverlay.setResourceValue("android:color/system_secondary_container_dark",
+                TYPE_INT_COLOR_ARGB8, 0xFF1A1A1A, null);
+        mDynamicOverlay.setResourceValue("android:color/system_on_surface_variant_dark",
+                TYPE_INT_COLOR_ARGB8, 0xFFAAAAAA, null);
     }
 
     private void assignColorsToOverlay(FabricatedOverlay overlay,
@@ -760,8 +855,13 @@ public class ThemeOverlayController implements CoreStartable, Dumpable {
                     ? mResources : mContext.createContextAsUser(userHandle, 0).getResources();
             Resources.Theme theme = mContext.getTheme();
             MaterialDynamicColors dynamicColors = new MaterialDynamicColors();
+            int tesseraAccent = resolveTesseraAccent(mMainWallpaperColor);
+            if (res.getColor(android.R.color.system_accent1_500, theme) != tesseraAccent
+                    || res.getColor(android.R.color.system_primary_dark, theme) != tesseraAccent) {
+                return false;
+            }
             if (!(res.getColor(android.R.color.system_accent1_500, theme)
-                    == mColorScheme.getAccent1().getS500()
+                    == tesseraAccent
                     && res.getColor(android.R.color.system_accent2_500, theme)
                     == mColorScheme.getAccent2().getS500()
                     && res.getColor(android.R.color.system_accent3_500, theme)
