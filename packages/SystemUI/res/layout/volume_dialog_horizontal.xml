@@ -36,7 +36,8 @@
         android:id="@+id/volume_dialog_top_section_container"
         android:layout_width="52dp"
         android:layout_height="0dp"
-        android:clipChildren="false"
+        android:clipChildren="true"
+        android:clipToPadding="true"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@+id/volume_dialog_background"
         app:layout_constraintBottom_toBottomOf="@+id/volume_dialog_background">

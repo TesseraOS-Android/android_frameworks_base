@@ -133,32 +133,29 @@ constructor(
 
     fun onRingerButtonClicked(ringerMode: RingerMode, isSelectedButton: Boolean = false) {
         val currentTime = systemClock.currentTimeMillis()
-        if (currentTime - lastClickTime < DRAWER_STATE_ANIMATION_DURATION) return
+        if (currentTime - lastClickTime < 180L) return
         lastClickTime = currentTime
-        if (drawerState.value is RingerDrawerState.Open && !isSelectedButton) {
-            Events.writeEvent(Events.EVENT_RINGER_TOGGLE, ringerMode.value)
-            volumeDialogLogger.onRingerModeChanged(ringerMode)
-            provideTouchFeedback(ringerMode)
-            maybeShowToast(ringerMode)
-            ringerInteractor.setRingerMode(ringerMode)
-            ringerMode.toVolumeDialogUiEvent()?.let(uiEventLogger::log)
-        }
-        visibilityInteractor.resetDismissTimeout()
-        drawerState.value =
-            when (drawerState.value) {
-                is RingerDrawerState.Initial -> {
-                    RingerDrawerState.Open(ringerMode)
-                }
-                is RingerDrawerState.Open -> {
-                    RingerDrawerState.Closed(
-                        ringerMode,
-                        (drawerState.value as RingerDrawerState.Open).mode,
-                    )
-                }
-                is RingerDrawerState.Closed -> {
-                    RingerDrawerState.Open(ringerMode)
-                }
+        val modes =
+            (ringerViewModel.value as? RingerViewModelState.Available)
+                ?.uiModel
+                ?.availableButtons
+                ?.map { it.ringerMode }
+                ?: emptyList()
+        val nextMode =
+            if (modes.size > 1) {
+                val idx = modes.indexOf(ringerMode)
+                if (idx >= 0) modes[(idx + 1) % modes.size] else modes.first()
+            } else {
+                ringerMode
             }
+        Events.writeEvent(Events.EVENT_RINGER_TOGGLE, nextMode.value)
+        volumeDialogLogger.onRingerModeChanged(nextMode)
+        provideTouchFeedback(nextMode)
+        maybeShowToast(nextMode)
+        ringerInteractor.setRingerMode(nextMode)
+        nextMode.toVolumeDialogUiEvent()?.let(uiEventLogger::log)
+        visibilityInteractor.resetDismissTimeout()
+        drawerState.value = RingerDrawerState.Closed(nextMode, ringerMode)
     }
 
     private fun provideTouchFeedback(ringerMode: RingerMode) {
