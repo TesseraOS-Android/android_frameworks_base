@@ -1511,34 +1511,23 @@ public class NavigationBar extends ViewController<NavigationBarView> implements 
     private boolean onLongPressBackSwitcher(View v) {
         v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
         mCentralSurfacesOptionalLazy.get().ifPresent(CentralSurfaces::awakenDreams);
-        Intent intent = new Intent(mContext, com.android.systemui.tessera.TesseraRecentsActivity.class);
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        mContext.startActivityAsUser(intent, UserHandle.CURRENT);
+        launchTesseraActivity(com.android.systemui.tessera.TesseraRecentsActivity.class);
         return true;
     }
 
     private void onRecentsClick(View v) {
         mNavBarButtonClickLogger.logRecentsButtonClick();
         mCentralSurfacesOptionalLazy.get().ifPresent(CentralSurfaces::awakenDreams);
-        Intent intent = new Intent(mContext, com.android.systemui.tessera.TesseraSearchActivity.class);
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        mContext.startActivityAsUser(intent, UserHandle.CURRENT);
-    }
-
-    private boolean onLongPressBackTesseraRecents(View v) {
-        v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
-        mCentralSurfacesOptionalLazy.get().ifPresent(CentralSurfaces::awakenDreams);
-        launchTesseraActivity(com.android.systemui.tessera.TesseraRecentsActivity.class);
-        return true;
+        launchTesseraActivity(com.android.systemui.tessera.TesseraSearchActivity.class);
     }
 
     private void launchTesseraActivity(Class<?> activityClass) {
-        android.content.Intent intent = new android.content.Intent(mContext, activityClass);
-        intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK
-                | android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP
-                | android.content.Intent.FLAG_ACTIVITY_NO_ANIMATION);
+        Intent intent = new Intent(mContext, activityClass);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                | Intent.FLAG_ACTIVITY_SINGLE_TOP
+                | Intent.FLAG_ACTIVITY_NO_ANIMATION);
         try {
-            mContext.startActivityAsUser(intent, android.os.UserHandle.CURRENT);
+            mContext.startActivityAsUser(intent, UserHandle.CURRENT);
         } catch (Throwable ignored) {
         }
     }
