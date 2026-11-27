@@ -28,6 +28,8 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -89,7 +91,7 @@ class MediaOutputComponent @Inject constructor(private val viewModel: MediaOutpu
 
         Expandable(
             modifier =
-                Modifier.fillMaxWidth().height(80.dp).semantics {
+                Modifier.fillMaxWidth().height(72.dp).border(1.dp, Color(0xFF262626)).semantics {
                     liveRegion = LiveRegionMode.Polite
                     this.onClick(label = clickLabel) {
                         viewModel.onBarClick(null)
@@ -98,11 +100,11 @@ class MediaOutputComponent @Inject constructor(private val viewModel: MediaOutpu
                 },
             color =
                 if (enabled) {
-                    MaterialTheme.colorScheme.surface
+                    Color(0xFF0D0D0D)
                 } else {
-                    MaterialTheme.colorScheme.surfaceContainerHighest
+                    Color(0xFF0D0D0D)ContainerHighest
                 },
-            shape = RoundedCornerShape(28.dp),
+            shape = RoundedCornerShape(0.dp),
             useModifierBasedImplementation = true,
             onClick =
                 if (enabled) {

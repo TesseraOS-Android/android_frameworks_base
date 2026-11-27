@@ -26,7 +26,27 @@ import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -91,156 +111,113 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-fun VolumeSlider(
-    state: SliderState,
-    onValueChange: (newValue: Float) -> Unit,
-    onIconTapped: () -> Unit,
-    sliderColors: PlatformSliderColors,
-    modifier: Modifier = Modifier,
-    hapticsViewModelFactory: SliderHapticsViewModel.Factory?,
-    onValueChangeFinished: (() -> Unit)? = null,
-    button: (@Composable RowScope.() -> Unit)? = null,
-    showLabel: Boolean = true,
-    dimensions: VolumeSliderDimensions = VolumeSliderDimensions.Defaults
-) {
-    if (!Flags.volumeRedesign()) {
-        LegacyVolumeSlider(
-            state = state,
-            onValueChange = onValueChange,
-            onIconTapped = onIconTapped,
-            sliderColors = sliderColors,
-            onValueChangeFinished = onValueChangeFinished,
-            modifier = modifier,
-            hapticsViewModelFactory = hapticsViewModelFactory,
-        )
-        return
+@OptIn(ExperimentalMaterial3    val accent = com.android.systemui.theme.TesseraAccent.color()
+    val minVal = state.valueRange.start
+    val maxVal = state.valueRange.endInclusive
+    val span = (maxVal - minVal).coerceAtLeast(1f)
+    val fraction = ((state.value - minVal) / span).coerceIn(0f, 1f)
+    var trackWidthPx by remember { mutableFloatStateOf(1f) }
+
+    fun updateFromX(x: Float) {
+        if (!state.isEnabled) return
+        val pct = (x / trackWidthPx.coerceAtLeast(1f)).coerceIn(0f, 1f)
+        val newValue = (minVal + pct * span).roundToInt().toFloat().coerceIn(minVal, maxVal)
+        onValueChange(newValue)
     }
 
-    Column(modifier = modifier.animateContentSize()) {
+    Column(modifier = modifier.animateContentSize().padding(vertical = 4.dp)) {
         if (showLabel) {
-            Text(
-                text = state.label,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.fillMaxWidth().clearAndSetSemantics {},
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                Text(
+                    text = state.label,
+                    color = Color.White,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Light,
+                    modifier = Modifier.clearAndSetSemantics {},
+                )
+                Text(
+                    text = "${state.value.roundToInt()}/${maxVal.roundToInt()}",
+                    color = Color(0xCCFFFFFF),
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Light,
+                )
+            }
+            Spacer(modifier = Modifier.height(6.dp))
         }
         Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = dimensions.verticalPadding),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            val materialSliderColors =
-                SliderDefaults.colors(
-                    activeTickColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    disabledActiveTickColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    disabledInactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                )
-            if (state is SliderState.Empty) {
-                // reserve the space for the slider to avoid excess resizing
-                Spacer(modifier = Modifier
+            Box(
+                modifier = Modifier
                     .weight(1f)
-                    .height(dimensions.thumbHeight))
-            } else {
-                Slider(
-                    value = state.value,
-                    valueRange = state.valueRange,
-                    onValueChanged = onValueChange,
-                    onValueChangeFinished = { onValueChangeFinished?.invoke() },
-                    colors = materialSliderColors,
-                    isEnabled = state.isEnabled,
-                    stepDistance = state.step,
-                    accessibilityParams =
-                        AccessibilityParams(
-                            contentDescription = state.a11yContentDescription,
-                            stateDescription = state.a11yStateDescription,
-                        ),
-                    track = { sliderState ->
-                        SliderTrack(
-                            sliderState = sliderState,
-                            colors = materialSliderColors,
-                            isEnabled = state.isEnabled,
-                            trackSize = dimensions.trackHeight,
-                            activeTrackEndIcon =
-                                state.icon?.let { icon ->
-                                    { iconsState ->
-                                        SliderIcon(
-                                            icon = {
-                                                Icon(
-                                                    icon = icon,
-                                                    tint = null,
-                                                    modifier =
-                                                        Modifier.size(24.dp)
-                                                            .testTag(
-                                                                VolumeSlidersMotionTestKeys
-                                                                    .ACTIVE_ICON_TAG
-                                                            ),
-                                                )
-                                            },
-                                            isVisible = !iconsState.isInactiveTrackEndIconVisible,
-                                        )
-                                    }
-                                },
-                            inactiveTrackEndIcon =
-                                state.icon?.let { icon ->
-                                    { iconsState ->
-                                        SliderIcon(
-                                            icon = {
-                                                Icon(
-                                                    icon = icon,
-                                                    tint = null,
-                                                    modifier =
-                                                        Modifier.size(24.dp)
-                                                            .testTag(
-                                                                VolumeSlidersMotionTestKeys
-                                                                    .INACTIVE_ICON_TAG
-                                                            ),
-                                                )
-                                            },
-                                            isVisible = iconsState.isInactiveTrackEndIconVisible,
-                                        )
-                                    }
-                                },
+                    .height(28.dp)
+                    .onSizeChanged { trackWidthPx = it.width.toFloat().coerceAtLeast(1f) }
+                    .pointerInput(minVal, maxVal, state.isEnabled) {
+                        detectTapGestures { offset ->
+                            updateFromX(offset.x)
+                            onValueChangeFinished?.invoke()
+                        }
+                    }
+                    .pointerInput(minVal, maxVal, state.isEnabled) {
+                        detectHorizontalDragGestures(
+                            onDragStart = { offset -> updateFromX(offset.x) },
+                            onDragEnd = { onValueChangeFinished?.invoke() },
+                            onHorizontalDrag = { change, _ ->
+                                change.consume()
+                                updateFromX(change.position.x)
+                            },
                         )
                     },
-                    thumb = { sliderState, interactionSource ->
-                        SliderDefaults.Thumb(
-                            sliderState = sliderState,
-                            interactionSource = interactionSource,
-                            enabled = state.isEnabled,
-                            colors = materialSliderColors,
-                            thumbSize = DpSize(dimensions.thumbWidth, dimensions.thumbHeight),
-                        )
-                    },
-                    haptics =
-                        hapticsViewModelFactory?.let {
-                            Haptics.Enabled(
-                                hapticsViewModelFactory = it,
-                                hapticConfigs =
-                                    VolumeHapticsConfigsProvider.continuousConfigs(
-                                        state.hapticFilter
-                                    ),
-                                orientation = Orientation.Horizontal,
-                            )
-                        } ?: Haptics.Disabled,
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                Canvas(modifier = Modifier.fillMaxWidth().height(16.dp)) {
+                    val barH = 4.dp.toPx()
+                    val barTop = (size.height - barH) / 2f
+                    drawRect(
+                        color = Color(0xFF333333),
+                        topLeft = Offset(0f, barTop),
+                        size = Size(size.width, barH),
+                    )
+                    val fillW = (size.width * fraction).coerceIn(0f, size.width)
+                    drawRect(
+                        color = if (state.isEnabled) accent else Color(0xFF555555),
+                        topLeft = Offset(0f, barTop),
+                        size = Size(fillW, barH),
+                    )
+                    val thumbW = 4.dp.toPx()
+                    val thumbX = (fillW - thumbW / 2f).coerceIn(0f, (size.width - thumbW).coerceAtLeast(0f))
+                    drawRect(
+                        color = Color.White,
+                        topLeft = Offset(thumbX, 0f),
+                        size = Size(thumbW, size.height),
+                    )
+                }
+            }
+            state.icon?.let { icon ->
+                Box(
                     modifier = Modifier
-                        .weight(1f)
-                        .height(dimensions.thumbHeight)
-                        .sysuiResTag(state.label),
-                )
+                        .size(32.dp)
+                        .clickable(enabled = state.isEnabled) { onIconTapped() },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        icon = icon,
+                        tint = if (state.isEnabled) Color.White else Color(0xFF666666),
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
             }
             button?.invoke(this)
         }
-        state.disabledMessage?.let { disabledMessage ->
-            AnimatedVisibility(visible = !state.isEnabled) {
-                Row(
-                    modifier =
-                        Modifier.padding(bottom = 12.dp)
+    }
+}
+ 12.dp)
                             .testTag(VolumeSlidersMotionTestKeys.DISABLED_MESSAGE_TAG),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,

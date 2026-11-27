@@ -78,7 +78,7 @@ constructor(
         val dialogView = win.decorView
 
         dialogView.layoutDirection =
-            if (volumePanelOnLeft)
+            if (isVolumeDialogVertical && volumePanelOnLeft)
                 View.LAYOUT_DIRECTION_RTL
             else
                 View.LAYOUT_DIRECTION_LTR

@@ -16,7 +16,10 @@
 
 package com.android.systemui.volume.panel.ui.composable
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -54,7 +57,7 @@ fun VolumePanelRoot(viewModel: VolumePanelViewModel, modifier: Modifier = Modifi
                 modifier
                     .sysuiResTag(VolumePanelTestTag)
                     .semantics { paneTitle = accessibilityTitle }
-                    .padding(start = padding, top = padding, end = padding, bottom = 20.dp),
+                    .background(Color.Black).border(1.dp, Color(0xFF262626)).padding(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 20.dp),
             )
         }
     }
