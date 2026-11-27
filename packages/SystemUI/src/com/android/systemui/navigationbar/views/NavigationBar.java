@@ -1347,11 +1347,11 @@ public class NavigationBar extends ViewController<NavigationBarView> implements 
                     : this::onLongPressBackHome);
             recentsButton.setOnLongClickListener(this::onLongPressBackRecents);
         } else {
-            backButton.setOnLongClickListener(null);
+            backButton.setOnLongClickListener(this::onLongPressBackTesseraRecents);
             recentsButton.setOnLongClickListener(null);
         }
         // Note, this needs to be set after even if we're setting the listener to null
-        backButton.setLongClickable(mScreenPinningActive);
+        backButton.setLongClickable(true);
         recentsButton.setLongClickable(mScreenPinningActive);
     }
 
@@ -1518,7 +1518,25 @@ public class NavigationBar extends ViewController<NavigationBarView> implements 
                     LatencyTracker.ACTION_TOGGLE_RECENTS);
         }
         mCentralSurfacesOptionalLazy.get().ifPresent(CentralSurfaces::awakenDreams);
-        mCommandQueue.toggleRecentApps();
+        launchTesseraActivity(com.android.systemui.tessera.TesseraSearchActivity.class);
+    }
+
+    private boolean onLongPressBackTesseraRecents(View v) {
+        v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
+        mCentralSurfacesOptionalLazy.get().ifPresent(CentralSurfaces::awakenDreams);
+        launchTesseraActivity(com.android.systemui.tessera.TesseraRecentsActivity.class);
+        return true;
+    }
+
+    private void launchTesseraActivity(Class<?> activityClass) {
+        android.content.Intent intent = new android.content.Intent(mContext, activityClass);
+        intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK
+                | android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP
+                | android.content.Intent.FLAG_ACTIVITY_NO_ANIMATION);
+        try {
+            mContext.startActivityAsUser(intent, android.os.UserHandle.CURRENT);
+        } catch (Throwable ignored) {
+        }
     }
 
     @VisibleForTesting
