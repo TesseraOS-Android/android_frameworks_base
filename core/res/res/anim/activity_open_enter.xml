@@ -20,7 +20,8 @@
     android:shareInterpolator="false"
     android:zAdjustment="top"
     android:hasRoundedCorners="false"
-    android:backgroundColor="#FF000000">
+    android:showBackdrop="true"
+    android:backdropColor="#FF000000">
     <alpha
         android:fromAlpha="0.0"
         android:toAlpha="1.0"
