@@ -96,7 +96,7 @@ class TesseraSearchActivity : ComponentActivity() {
                         startActivity(launch)
                     } catch (_: Throwable) {
                     }
-                    finish()
+                    finishAndRemoveTask()
                     overridePendingTransition(0, 0)
                 },
                 onLaunchSetting = { action ->
@@ -114,7 +114,7 @@ class TesseraSearchActivity : ComponentActivity() {
                         } catch (_: Throwable) {
                         }
                     }
-                    finish()
+                    finishAndRemoveTask()
                     overridePendingTransition(0, 0)
                 },
                 onSearchWeb = { query ->
@@ -127,10 +127,24 @@ class TesseraSearchActivity : ComponentActivity() {
                         startActivity(intent)
                     } catch (_: Throwable) {
                     }
-                    finish()
+                    finishAndRemoveTask()
                     overridePendingTransition(0, 0)
                 },
             )
+        }
+    }
+
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        finishAndRemoveTask()
+        overridePendingTransition(0, 0)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (!isFinishing) {
+            finishAndRemoveTask()
+            overridePendingTransition(0, 0)
         }
     }
 
@@ -366,7 +380,7 @@ private fun TesseraSearchScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Box(
-                            modifier = Modifier.size(40.dp).background(accent),
+                            modifier = Modifier.size(42.dp).background(accent),
                             contentAlignment = Alignment.Center,
                         ) {
                             if (app.icon != null) {

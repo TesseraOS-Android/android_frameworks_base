@@ -1206,6 +1206,8 @@
 
         <activity
             android:name=".tessera.TesseraRecentsActivity"
+            android:taskAffinity="com.tesseraos.recents"
+            android:finishOnTaskLaunch="true"
             android:excludeFromRecents="true"
             android:exported="false"
             android:launchMode="singleTask"
@@ -1214,6 +1216,8 @@
 
         <activity
             android:name=".tessera.TesseraSearchActivity"
+            android:taskAffinity="com.tesseraos.search"
+            android:finishOnTaskLaunch="true"
             android:excludeFromRecents="true"
             android:exported="false"
             android:launchMode="singleTask"

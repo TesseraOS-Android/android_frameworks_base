@@ -13,6 +13,7 @@ import android.os.UserHandle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -54,6 +55,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -93,7 +95,7 @@ class TesseraRecentsActivity : ComponentActivity() {
                         ActivityTaskManager.getService().startActivityFromRecents(taskId, null)
                     } catch (_: Throwable) {
                     }
-                    finish()
+                    finishAndRemoveTask()
                     overridePendingTransition(0, 0)
                 },
                 onCloseTask = { taskId ->
@@ -109,11 +111,11 @@ class TesseraRecentsActivity : ComponentActivity() {
                         } catch (_: Throwable) {
                         }
                     }
-                    finish()
+                    finishAndRemoveTask()
                     overridePendingTransition(0, 0)
                 },
                 onDismiss = {
-                    finish()
+                    finishAndRemoveTask()
                     overridePendingTransition(0, 0)
                 },
             )
@@ -128,6 +130,20 @@ class TesseraRecentsActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         refreshCounter.value += 1
+    }
+
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        finishAndRemoveTask()
+        overridePendingTransition(0, 0)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (!isFinishing) {
+            finishAndRemoveTask()
+            overridePendingTransition(0, 0)
+        }
     }
 
     private fun loadRecentTasks(context: Context): List<RecentTaskCardModel> {
@@ -218,8 +234,12 @@ private fun TesseraRecentsScreen(
     val accent = TesseraAccent.color()
     var tasks by remember { mutableStateOf<List<RecentTaskCardModel>>(emptyList()) }
     var loaded by remember { mutableStateOf(false) }
+    val enterScale = remember { Animatable(1.06f) }
+    val enterAlpha = remember { Animatable(0f) }
 
     LaunchedEffect(refreshKey) {
+        launch { enterScale.animateTo(1f, tween(180, easing = FastOutSlowInEasing)) }
+        launch { enterAlpha.animateTo(1f, tween(140)) }
         val items = withContext(Dispatchers.IO) { loadTasks() }
         tasks = items
         loaded = true
@@ -230,7 +250,12 @@ private fun TesseraRecentsScreen(
             Modifier.fillMaxSize()
                 .background(Color.Black)
                 .windowInsetsPadding(WindowInsets.systemBars)
-                .padding(top = 16.dp, bottom = 16.dp)
+                .graphicsLayer {
+                    scaleX = enterScale.value
+                    scaleY = enterScale.value
+                    alpha = enterAlpha.value
+                }
+                .padding(top = 12.dp, bottom = 12.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
@@ -239,8 +264,8 @@ private fun TesseraRecentsScreen(
         ) {
             Text(
                 text = "Aplicativos abertos",
-                color = Color.White,
-                fontSize = 28.sp,
+                color = Color(0xCCFFFFFF),
+                fontSize = 22.sp,
                 fontWeight = FontWeight.Light,
             )
             if (tasks.size > 1) {
@@ -261,7 +286,7 @@ private fun TesseraRecentsScreen(
             }
         }
 
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(14.dp))
 
         if (loaded && tasks.isEmpty()) {
             Box(
@@ -278,8 +303,8 @@ private fun TesseraRecentsScreen(
         } else {
             LazyRow(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 36.dp),
-                horizontalArrangement = Arrangement.spacedBy(24.dp),
+                contentPadding = PaddingValues(start = 28.dp, end = 48.dp),
+                horizontalArrangement = Arrangement.spacedBy(22.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 itemsIndexed(tasks, key = { _, item -> item.taskId }) { index, item ->
@@ -314,7 +339,7 @@ private fun RecentTaskCard(
 
     Column(
         modifier =
-            Modifier.width(248.dp)
+            Modifier.width(276.dp)
                 .offset { IntOffset(0, dragOffsetY.value.roundToInt()) }
                 .alpha(alpha)
                 .pointerInput(item.taskId) {
@@ -344,8 +369,8 @@ private fun RecentTaskCard(
         Box(
             modifier =
                 Modifier.fillMaxWidth()
-                    .height(448.dp)
-                    .background(Color(0xFF111111))
+                    .height(498.dp)
+                    .background(Color(0xFF0E0E0E))
                     .border(if (isPrimary) 2.dp else 1.dp, if (isPrimary) accent else Color(0xFF333333))
                     .clickable { onSelect() }
         ) {
@@ -372,13 +397,13 @@ private fun RecentTaskCard(
             Box(
                 modifier =
                     Modifier.align(Alignment.TopEnd)
-                        .size(38.dp)
+                        .size(36.dp)
                         .background(Color.Black)
                         .border(2.dp, Color.White)
                         .clickable { onRemove() },
                 contentAlignment = Alignment.Center,
             ) {
-                Canvas(modifier = Modifier.size(14.dp)) {
+                Canvas(modifier = Modifier.size(13.dp)) {
                     val stroke = 2.dp.toPx()
                     drawLine(
                         color = Color.White,
@@ -420,7 +445,7 @@ private fun RecentTaskCard(
             Text(
                 text = item.title,
                 color = Color.White,
-                fontSize = 20.sp,
+                fontSize = 21.sp,
                 fontWeight = FontWeight.Light,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
