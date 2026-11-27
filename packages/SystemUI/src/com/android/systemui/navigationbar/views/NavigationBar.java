@@ -1522,12 +1522,12 @@ public class NavigationBar extends ViewController<NavigationBarView> implements 
     }
 
     private void launchTesseraActivity(Class<?> activityClass) {
-        Intent intent = new Intent(mContext, activityClass);
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
-                | Intent.FLAG_ACTIVITY_SINGLE_TOP
-                | Intent.FLAG_ACTIVITY_NO_ANIMATION);
+        android.content.Intent intent = new android.content.Intent(mContext, activityClass);
+        intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK
+                | android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP
+                | android.content.Intent.FLAG_ACTIVITY_NO_ANIMATION);
         try {
-            mContext.startActivityAsUser(intent, UserHandle.CURRENT);
+            mContext.startActivityAsUser(intent, android.os.UserHandle.CURRENT);
         } catch (Throwable ignored) {
         }
     }
